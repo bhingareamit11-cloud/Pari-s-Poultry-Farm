@@ -1,0 +1,2696 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PARI'S POULTRY FARM - एसी (EC) पोल्ट्री हिशोब सॉफ्टवेअर (Protected + Carry Forward + PDF Reports)</title>
+<style>
+  :root {
+    --primary: #1b5e20;
+    --primary-light: #2e7d32;
+    --secondary: #0d47a1;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #d1d5db;
+    --accent: #e8f5e9;
+    --warn: #fff3e0;
+    --danger: #ffebee;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; }
+
+  /* ================= LOGIN SCREEN OVERLAY ================= */
+  #loginOverlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #0f3d14 0%, #1b5e20 50%, #0d47a1 100%);
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .login-box {
+    background: #ffffff;
+    width: 100%;
+    max-width: 420px;
+    border-radius: 14px;
+    padding: 28px 24px;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+    border: 2px solid #a5d6a7;
+  }
+  .login-box h2 {
+    margin: 0 0 4px;
+    color: #1b5e20;
+    font-size: 20px;
+    text-align: center;
+  }
+  .login-box p.sub {
+    margin: 0 0 18px;
+    text-align: center;
+    color: #4b5563;
+    font-size: 12.5px;
+  }
+  .login-field { margin-bottom: 14px; }
+  .login-field label {
+    display: block;
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 5px;
+    color: #1f2937;
+  }
+  .login-field input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .login-field input:focus {
+    outline: none;
+    border-color: #1b5e20;
+    box-shadow: 0 0 0 3px rgba(27,94,32,0.15);
+  }
+  .login-btn {
+    width: 100%;
+    background: #1b5e20;
+    color: #fff;
+    border: none;
+    padding: 11px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .login-btn:hover { background: #144918; }
+  .login-err {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: none;
+    text-align: center;
+  }
+  .login-hint {
+    margin-top: 14px;
+    padding: 9px 11px;
+    background: #f0fdf4;
+    border: 1px dashed #86efac;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #166534;
+    line-height: 1.45;
+  }
+  .link-btn {
+    background: none;
+    border: none;
+    color: #0d47a1;
+    text-decoration: underline;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+    margin-top: 10px;
+    display: inline-block;
+  }
+
+  /* ================= MODAL FOR CHANGE CREDENTIALS ================= */
+  #credModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 99998;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-card {
+    background: #fff;
+    width: 100%;
+    max-width: 440px;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+    border: 2px solid #0d47a1;
+  }
+  .modal-card h3 {
+    margin: 0 0 12px;
+    color: #0d47a1;
+    font-size: 17px;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 8px;
+  }
+
+  header {
+    background: linear-gradient(135deg, #1b5e20, #2e7d32);
+    color: #fff;
+    padding: 14px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; font-size: 12px; opacity: 0.9; }
+  .header-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .save-badge {
+    background: rgba(255,255,255,0.2);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .toolbar {
+    background: #fff;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    padding: 6px 11px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    transition: 0.15s;
+  }
+  .btn:hover { background: #f3f4f6; }
+  .btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-blue { background: #e3f2fd; border-color: #90caf9; color: #0d47a1; }
+  .btn-red { background: #ffebee; border-color: #ef9a9a; color: #b71c1c; }
+  .btn-green { background: #e8f5e9; border-color: #a5d6a7; color: #1b5e20; }
+  .btn-purple { background: #f3e5f5; border-color: #ce93d8; color: #4a148c; }
+  .btn-amber { background: #fff8e1; border-color: #ffe082; color: #92400e; }
+  select, input[type="text"], input[type="number" inputmode="decimal"], input[type="date"], input[type="password"] {
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    width: 100%;
+  }
+  input[readonly] { background: #f9fafb; font-weight: 700; color: #111827; }
+  .container { max-width: 1320px; margin: 16px auto; padding: 0 16px 40px; }
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    padding: 8px 14px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .tab-btn.active { background: var(--secondary); color: #fff; border-color: var(--secondary); }
+  .section-panel { display: none; }
+  .section-panel.active { display: block; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .kpi-card .label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi-card .val { font-size: 20px; font-weight: 800; margin-top: 6px; color: var(--primary); }
+  .kpi-card.highlight { background: #e8f5e9; border-color: #81c784; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    color: var(--primary);
+    border-bottom: 1px solid #eee;
+    padding-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #374151; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  th, td { border: 1px solid var(--border); padding: 7px 8px; text-align: center; }
+  th { background: #f1f5f9; font-weight: 700; }
+  td.left { text-align: left; }
+  .other-input-wrap { margin-top: 6px; }
+  .badge-cfcr {
+    display: inline-block;
+    background: #1b5e20;
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .cf-banner {
+    background: #eff6ff;
+    border: 1.5px solid #93c5fd;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .cf-banner h4 {
+    margin: 0 0 10px;
+    color: #1e3a8a;
+    font-size: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .att-cell { cursor: pointer; font-weight: 700; user-select: none; min-width: 26px; }
+  .att-P { background: #dcfce7; color: #166534; }
+  .att-H { background: #fef9c3; color: #854d0e; }
+  .att-A { background: #fee2e2; color: #991b1b; }
+
+  .pdf-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .pdf-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 15px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .pdf-card h4 { margin: 0; color: #0f172a; font-size: 15px; }
+  .pdf-card p { margin: 4px 0 0; font-size: 12.5px; color: #475569; line-height: 1.45; }
+
+  @media print {
+    #loginOverlay, #credModal, .toolbar, .nav-tabs, .no-print { display: none !important; }
+    .section-panel { display: block !important; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN SCREEN ==================== -->
+<div id="loginOverlay">
+  <div class="login-box">
+    <h2>🔒 PARI'S POULTRY FARM</h2>
+    <p class="sub">एसी (EC) पोल्ट्री हिशोब सॉफ्टवेअर — सुरक्षित लॉगिन</p>
+
+    <div id="loginError" class="login-err">❌ चुकीचा User ID किंवा Password! कृपया पुन्हा प्रयत्न करा.</div>
+
+    <form onsubmit="handleLogin(event)">
+      <div class="login-field">
+        <label>User ID (युजर आयडी)</label>
+        <input type="text" id="loginUserId" placeholder="User ID टाका..." autocomplete="off" required>
+      </div>
+      <div class="login-field">
+        <label>Password (पासवर्ड)</label>
+        <div style="position:relative;">
+          <input type="password" id="loginPassword" placeholder="Password टाका..." required>
+        </div>
+        <label style="font-weight:500; font-size:12px; margin-top:6px; display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="checkbox" style="width:auto;" onchange="document.getElementById('loginPassword').type = this.checked ? 'text' : 'password'">
+          पासवर्ड दाखवा (Show Password)
+        </label>
+      </div>
+      <button type="submit" class="login-btn">🔓 लॉगिन करा (Login)</button>
+    </form>
+
+    <div id="defaultCredHint" class="login-hint">
+      <strong>पहिल्यांदा लॉगिनसाठी (Default):</strong><br>
+      User ID: <code>admin</code> &nbsp;|&nbsp; Password: <code>1234</code><br>
+      <span style="font-size:11px; color:#374151;">(लॉगिन केल्यानंतर तुम्ही वरच्या <strong>🔑 ID / Password बदला</strong> बटणावरून तुमचा नवीन आयडी व पासवर्ड सेट करू शकता.)</span>
+    </div>
+
+    <div style="text-align:center;">
+      <button type="button" class="link-btn" onclick="openRecoverModal()">पासवर्ड विसरलात का? (Security PIN ने रिसेट करा)</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== CHANGE / RECOVER CREDENTIALS MODAL ==================== -->
+<div id="credModal">
+  <div class="modal-card">
+    <h3 id="modalTitle">🔑 User ID व Password बदला</h3>
+    <div id="modalMsg" class="login-err"></div>
+
+    <div id="changeFormWrap">
+      <div class="login-field">
+        <label>सध्याचा Password (Current Password) *</label>
+        <input type="password" id="curPassInput" placeholder="सध्याचा पासवर्ड टाका">
+      </div>
+      <div class="login-field">
+        <label>नवीन User ID (New User ID) *</label>
+        <input type="text" id="newUserInput" placeholder="उदा. pari_farm या admin">
+      </div>
+      <div class="login-field">
+        <label>नवीन Password (New Password) *</label>
+        <input type="password" id="newPassInput" placeholder="नवीन पासवर्ड टाका">
+      </div>
+      <div class="login-field">
+        <label>नवीन Password पुन्हा टाका (Confirm Password) *</label>
+        <input type="password" id="confirmPassInput" placeholder="नवीन पासवर्ड पुन्हा टाका">
+      </div>
+      <div class="login-field">
+        <label>रिकव्हरी पिन (4-अंकी Security PIN — पासवर्ड विसरल्यास उपयोगी)</label>
+        <input type="text" id="newPinInput" maxlength="6" placeholder="उदा. 2026">
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn" onclick="closeCredModal()">रद्द करा</button>
+        <button type="button" class="btn btn-green" onclick="saveNewCredentials()">💾 नवीन ID व Password सेव्ह करा</button>
+      </div>
+    </div>
+
+    <div id="recoverFormWrap" style="display:none;">
+      <p style="font-size:12.5px; color:#374151; margin-top:0;">
+        तुमचा सेट केलेला <strong>Security PIN</strong> (किंवा डिफॉल्ट मास्टर पिन <code>9999</code>) टाकून नवीन User ID व Password सेट करा:
+      </p>
+      <div class="login-field">
+        <label>Security PIN टाका *</label>
+        <input type="text" id="recPinInput" placeholder="Security PIN टाका">
+      </div>
+      <div class="login-field">
+        <label>नवीन User ID *</label>
+        <input type="text" id="recUserInput" placeholder="नवीन User ID">
+      </div>
+      <div class="login-field">
+        <label>नवीन Password *</label>
+        <input type="password" id="recPassInput" placeholder="नवीन Password">
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn" onclick="closeCredModal()">रद्द करा</button>
+        <button type="button" class="btn btn-blue" onclick="recoverCredentials()">🔄 ID व Password रिसेट करा</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP CONTENT ==================== -->
+<div id="mainAppWrapper" style="display:none;">
+  <header>
+    <div>
+      <h1>PARI'S POULTRY FARM - एसी (EC) पोल्ट्री हिशोब सॉफ्टवेअर</h1>
+      <p>४ शेड व्यवस्थापन | मागील बॅच Carry Forward (जमा-खर्च) | IB Group CBW + cFCR | A4 PDF रिपोर्ट जनरेटर</p>
+    </div>
+    <div class="header-right">
+      <div class="save-badge" id="saveStatus">✔ सर्व माहिती ऑटोमॅटिक सेव्ह आहे</div>
+      <button class="btn btn-amber" onclick="openChangeCredModal()">🔑 ID / Password बदला</button>
+      <button class="btn btn-red" onclick="logoutApp()">🔒 लॉक / लॉगआउट</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <strong>शेड निवडा:</strong>
+    <button class="btn shed-btn active" data-shed="0" onclick="selectShed(0)">Shed 1 (शेड १)</button>
+    <button class="btn shed-btn" data-shed="1" onclick="selectShed(1)">Shed 2 (शेड २)</button>
+    <button class="btn shed-btn" data-shed="2" onclick="selectShed(2)">Shed 3 (शेड ३)</button>
+    <button class="btn shed-btn" data-shed="3" onclick="selectShed(3)">Shed 4 (शेड ४)</button>
+
+    <strong>बॅच निवडा:</strong>
+    <select id="batchSelect" style="width:175px;" onchange="selectBatch(this.value)"></select>
+    <button class="btn btn-green" onclick="addBatch()">+ नवीन बॅच (Auto Carry Forward)</button>
+    <button class="btn btn-red" onclick="deleteBatch()">🗑 डिलीट</button>
+
+    <strong>खाद्य बॅग:</strong>
+    <button class="btn bag-btn active" data-bag="50" onclick="setBagSize(50)">50 kg</button>
+    <button class="btn bag-btn" data-bag="60" onclick="setBagSize(60)">60 kg</button>
+    <button class="btn bag-btn" data-bag="70" onclick="setBagSize(70)">70 kg</button>
+
+    <button class="btn btn-purple" onclick="openTab('tab8', document.getElementById('tabBtn8'))">📄 सर्व PDF रिपोर्ट्स</button>
+    <button class="btn btn-blue" onclick="exportBatchCSV()">📊 बॅच CSV</button>
+    <button class="btn btn-blue" onclick="exportAllShedsCSV()">📑 ४-शेड CSV</button>
+    <button class="btn" onclick="downloadBackup()">💾 बॅकअप सेव्ह</button>
+    <button class="btn" onclick="document.getElementById('backupFile').click()">📂 बॅकअप लोड</button>
+    <input type="file" id="backupFile" accept=".json" style="display:none" onchange="loadBackup(event)">
+    <button class="btn btn-red" onclick="resetAllData()">🔄 सर्व डेटा 00 करा</button>
+  </div>
+
+  <div class="container">
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="openTab('tab1', this)">१. डॅशबोर्ड आणि P&amp;L</button>
+      <button class="tab-btn" onclick="openTab('tab2', this)">२. चारही शेड तुलना</button>
+      <button class="tab-btn" onclick="openTab('tab3', this)">३. दैनंदिन खर्च</button>
+      <button class="tab-btn" onclick="openTab('tab4', this)">४. कामगार पगार</button>
+      <button class="tab-btn" onclick="openTab('tab5', this)">५. ६०-दिवस हजेरी रजिस्टर</button>
+      <button class="tab-btn" onclick="openTab('tab6', this)">६. मरतूक, खाद्य, FCR व cFCR लॉग</button>
+      <button class="tab-btn" onclick="openTab('tab7', this)">७. लसीकरण वेळापत्रक कॅलेंडर</button>
+      <button class="tab-btn" id="tabBtn8" style="border-color:#7b1fa2; color:#4a148c;" onclick="openTab('tab8', this)">८. 📄 सर्व PDF रिपोर्ट सेंटर</button>
+    </div>
+
+    <!-- TAB 1: DASHBOARD & P&L -->
+    <div id="tab1" class="section-panel active">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="label">एकूण उत्पन्न (चालू बॅच + मागील जमा)</div>
+          <div class="val" id="kpiIncome">₹ 0.00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">एकूण खर्च (चालू बॅच + मागील येणे/खर्च)</div>
+          <div class="val" id="kpiExpense" style="color:#b71c1c;">₹ 0.00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">एकत्रित निव्वळ नफा / तोटा (Net Balance)</div>
+          <div class="val" id="kpiNet">₹ 0.00</div>
+        </div>
+        <div class="kpi-card highlight">
+          <div class="label">उरलेले जिवंत वजन | FCR | cFCR (CBW) | मरतूक %</div>
+          <div class="val" id="kpiMetrics" style="font-size:15px;">0.00 kg | FCR: 0.00 | cFCR: 0.00 | 0.00%</div>
+        </div>
+      </div>
+
+      <!-- CARRY FORWARD (OPENING BALANCE) SECTION -->
+      <div class="cf-banner">
+        <h4>
+          <span>🔄 मागील बॅचचा जमा-खर्च पुढे घेणे (Previous Batch Carry Forward / Opening Balance)</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-blue" onclick="syncCarryForwardFromPrev()">🔄 मागील बॅचमधून ऑटो-अपडेट करा</button>
+            <button type="button" class="btn" onclick="clearCarryForward()">✖ Carry Forward शून्य (0) करा</button>
+          </div>
+        </h4>
+        <div class="form-grid">
+          <div class="field">
+            <label>मागील कोणत्या बॅचमधून घेतले (Source Batch)</label>
+            <input type="text" id="cfSourceBatchName" placeholder="उदा. Batch 1" oninput="updateBatchField('cfSourceBatchName', this.value)">
+          </div>
+          <div class="field">
+            <label>मागील बॅचची निव्वळ जमा / नफा (Opening Credit / Profit ₹)</label>
+            <input type="number" inputmode="decimal" step="0.01" id="openingCredit" oninput="updateBatchNum('openingCredit', this.value)">
+          </div>
+          <div class="field">
+            <label>मागील बॅचचा बाकी खर्च / तोटा (Opening Debit / Loss ₹)</label>
+            <input type="number" inputmode="decimal" step="0.01" id="openingDebit" oninput="updateBatchNum('openingDebit', this.value)">
+          </div>
+          <div class="field">
+            <label>निव्वळ Carry Forward शिल्लक (Net Opening Balance)</label>
+            <input type="text" id="netOpeningSummary" readonly>
+          </div>
+        </div>
+        <div style="font-size:12px; color:#1e40af; margin-top:8px;">
+          💡 <strong>टीप:</strong> तुम्ही <strong>"+ नवीन बॅच"</strong> तयार कराल तेव्हा या शेडच्या मागील बॅचचा अंतिम निव्वळ नफा (जमा) किंवा तोटा (खर्च) आपोआप येथे <strong>Carry Forward</strong> होतो. तुम्ही वरील रकाने हाताने देखील बदलू शकता.
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 16px; background: #fff8e1; border-color: #ffe082;">
+        <div class="form-grid">
+          <div class="field">
+            <label>IB कंपनी मरतूक सूट मर्यादा (Mortality Exemption %):</label>
+            <select id="mortalityExemption" onchange="updateBatchNum('mortalityExemption', this.value)">
+              <option value="5">5% मरतूक सूट (IB Group Standard Policy)</option>
+              <option value="6">6% मरतूक सूट</option>
+              <option value="7">7% मरतूक सूट</option>
+              <option value="8">8% मरतूक सूट</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>सूट मर्यादेनुसार किमान पक्षी (95% Chicks Housed)</label>
+            <input type="text" id="minTargetBirdsDisplay" readonly>
+          </div>
+          <div class="field">
+            <label>सुधारित सरासरी वजन (CBW - Corrected Body Weight Kg)</label>
+            <input type="text" id="cbwDisplay" style="background:#fef3c7; color:#92400e;" readonly>
+          </div>
+          <div class="field">
+            <label>मर्यादेबाहेरील जादा मृत पक्षी (Excess Mortality - Auto)</label>
+            <input type="text" id="excessMortalityDisplay" readonly>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>
+          <span>बॅच प्राथमिक माहिती, मरतूक वजावट आणि उरलेले एकूण पक्षी वजन (Net Live Weight)</span>
+          <button class="btn btn-purple no-print" onclick="generatePDFReport('pnl')">📄 बॅच P&amp;L व IB cFCR रिपोर्ट PDF</button>
+        </h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>बॅच क्रमांक / नाव</label>
+            <input type="text" id="batchName" oninput="updateBatchField('name', this.value)">
+          </div>
+          <div class="field">
+            <label>पक्षी ठेवल्याची तारीख (Placement Date)</label>
+            <input type="date" id="placementDate" onchange="updatePlacementDate(this.value)">
+          </div>
+          <div class="field">
+            <label>लिफ्टिंग तारीख (६० दिवस Auto)</label>
+            <input type="date" id="liftingDate" readonly>
+          </div>
+          <div class="field">
+            <label>सुरुवातीचे एकूण पक्षी (Chicks Housed)</label>
+            <input type="number" inputmode="decimal" id="initialBirds" min="0" oninput="updateBatchNum('initialBirds', this.value)">
+          </div>
+          <div class="field">
+            <label>एकूण मेलेले पक्षी (लॉग किंवा थेट)</label>
+            <input type="number" inputmode="decimal" id="manualMortality" min="0" oninput="updateBatchNum('manualMortality', this.value)">
+          </div>
+          <div class="field">
+            <label>राहिलेले जिवंत पक्षी (Lifted / Net Live Birds Auto)</label>
+            <input type="text" id="netLiveBirds" readonly>
+          </div>
+          <div class="field">
+            <label>प्रत्यक्ष सरासरी वजन (Actual Avg Wt / Bird Kg)</label>
+            <input type="number" inputmode="decimal" step="0.001" id="avgBirdWeight" oninput="updateBatchNum('avgBirdWeight', this.value)">
+          </div>
+          <div class="field">
+            <label>उरलेल्या पक्षांचे एकूण जिवंत वजन (Total Lifted Wt Kg)</label>
+            <input type="text" id="netLiveWeight" readonly>
+          </div>
+        </div>
+      </div>
+
+      <!-- AUTO-LINKED IB GROUP CFCR & MODEL ENGINE CARD -->
+      <div class="card" style="border: 2px solid #2e7d32; background: #f9fff9;">
+        <h3>
+          <span>IB Group cFCR (CBW) ऑटो-लिंकिंग इंजिन [cFCR = (2.00 - CBW) × 0.25 + FCR] <span class="badge-cfcr">IB POLICY LINKED</span></span>
+        </h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>एकूण वापरलेले खाद्य (Total Feed Kg - Auto)</label>
+            <input type="text" id="cfcrTotalFeed" readonly>
+          </div>
+          <div class="field">
+            <label>प्रत्यक्ष FCR (Total Feed ÷ Total Lifted Wt)</label>
+            <input type="text" id="cfcrActualFCR" readonly>
+          </div>
+          <div class="field">
+            <label>IB स्टँडर्ड मॉडेल वजन (Standard Wt Kg)</label>
+            <input type="number" inputmode="decimal" step="0.01" id="standardModelWeight" value="2.00" oninput="updateBatchNum('standardModelWeight', this.value)">
+          </div>
+          <div class="field">
+            <label>IB करेक्शन फॅक्टर (Default: 0.25 म्हणजे 100g = 0.025)</label>
+            <input type="number" inputmode="decimal" step="0.01" id="cfcrCorrectionFactor" value="0.25" oninput="updateBatchNum('cfcrCorrectionFactor', this.value)">
+          </div>
+          <div class="field">
+            <label>वजन फरक (2.00 - CBW Kg)</label>
+            <input type="text" id="cfcrWeightDiff" readonly>
+          </div>
+          <div class="field">
+            <label>अंतिम IB cFCR (CBW) [FCR + (2.00 - CBW) × 0.25]</label>
+            <input type="text" id="cfcrCalculated" style="background:#dcfce7; color:#14532d; font-size:15px;" readonly>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>विभाग ड: कॉन्ट्रॅक्ट फार्मिंग इन्सेंटिव्ह कॅल्क्युलेटर (Growing Charges ₹५.०० ते ₹२३.०० / Kg — थेट P&amp;L संलग्न)</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>गणनेचा आधार (Calculation Basis)</label>
+            <select id="growingBasis" onchange="updateBatchField('growingBasis', this.value)">
+              <option value="CFCR">IB सुधारित cFCR (CBW) नुसार (2.00 kg Model)</option>
+              <option value="FCR">प्रत्यक्ष FCR नुसार (Actual FCR)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>मूळ ग्रोइंग दर (INR/Kg) — ₹५.०० ते ₹२३.००</label>
+            <input type="number" inputmode="decimal" step="0.01" id="baseGrowingRate" oninput="updateBatchNum('baseGrowingRate', this.value)">
+          </div>
+          <div class="field">
+            <label>जलद दर निवडा (Quick Rate)</label>
+            <select id="quickRate" onchange="if(this.value){document.getElementById('baseGrowingRate').value=this.value; updateBatchNum('baseGrowingRate', this.value);}">
+              <option value="">-- दर निवडा --</option>
+              <option value="5.00">₹ 5.00 / Kg</option>
+              <option value="7.50">₹ 7.50 / Kg</option>
+              <option value="8.00">₹ 8.00 / Kg</option>
+              <option value="9.00">₹ 9.00 / Kg</option>
+              <option value="10.00">₹ 10.00 / Kg</option>
+              <option value="11.00">₹ 11.00 / Kg</option>
+              <option value="12.00">₹ 12.00 / Kg (Parivartan Base)</option>
+              <option value="13.00">₹ 13.00 / Kg</option>
+              <option value="14.75">₹ 14.75 / Kg</option>
+              <option value="18.00">₹ 18.00 / Kg</option>
+              <option value="23.00">₹ 23.00 / Kg</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>स्टँडर्ड FCR / cFCR लक्ष्यांक (IB Base: 1.55)</label>
+            <input type="number" inputmode="decimal" step="0.01" id="targetFCR" oninput="updateBatchNum('targetFCR', this.value)">
+          </div>
+          <div class="field">
+            <label>प्रति ०.०१ बोनस/कपात (INR)</label>
+            <input type="number" inputmode="decimal" step="0.01" id="bonusPerPoint" oninput="updateBatchNum('bonusPerPoint', this.value)">
+          </div>
+          <div class="field">
+            <label>सुधारित अंतिम दर व उत्पन्न (उरलेले वजन × अंतिम दर)</label>
+            <input type="text" id="finalGrowingSummary" readonly>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>जलद नफा-तोटा तपासणी: पिल्ले व खाद्य बॅग दर (कॉन्ट्रॅक्ट फार्मिंगसाठी 0.00 ठेवा)</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>एक दिवसाचे पिल्लू दर (Rate / Chick INR)</label>
+            <input type="number" inputmode="decimal" step="0.01" id="chickRate" oninput="updateBatchNum('chickRate', this.value)">
+          </div>
+          <div class="field">
+            <label>एकूण पिल्ले खर्च (Auto)</label>
+            <input type="text" id="totalChickCost" readonly>
+          </div>
+          <div class="field">
+            <label>खाद्य बॅग दर (Rate / Feed Bag INR)</label>
+            <input type="number" inputmode="decimal" step="0.01" id="feedBagRate" oninput="updateBatchNum('feedBagRate', this.value)">
+          </div>
+          <div class="field">
+            <label>एकूण खाद्य खर्च (Auto)</label>
+            <input type="text" id="totalFeedCost" readonly>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));">
+        <div class="card">
+          <h3>विभाग अ: उत्पन्न तपशील (Income + मागील बॅच जमा)</h3>
+          <table>
+            <thead>
+              <tr><th>तपशील</th><th>प्रमाण / वजन</th><th>सरासरी दर (INR)</th><th>एकूण रक्कम (INR)</th></tr>
+            </thead>
+            <tbody>
+              <tr style="background:#eff6ff;">
+                <td class="left"><strong>मागील बॅच शिल्लक जमा (Opening Credit)</strong></td>
+                <td id="incCfSourceLabel">-</td>
+                <td>Carry Forward</td>
+                <td><strong id="incOpeningCreditTotal" style="color:#1d4ed8;">₹ 0.00</strong></td>
+              </tr>
+              <tr>
+                <td class="left"><strong>कंपनी Growing Charges उत्पन्न (विभाग ड ऑटो-लिंक)</strong></td>
+                <td id="incGrowingWt">0.00 kg</td>
+                <td id="incGrowingRate">₹ 0.00</td>
+                <td><strong id="incGrowingTotal">₹ 0.00</strong></td>
+              </tr>
+              <tr>
+                <td class="left">इतर उत्पन्न / पक्षी थेट विक्री (kg)</td>
+                <td><input type="number" inputmode="decimal" step="0.01" id="otherBirdKg" oninput="updateBatchNum('otherBirdKg', this.value)"></td>
+                <td><input type="number" inputmode="decimal" step="0.01" id="otherBirdRate" oninput="updateBatchNum('otherBirdRate', this.value)"></td>
+                <td id="otherBirdTotal">₹ 0.00</td>
+              </tr>
+              <tr>
+                <td class="left">कोंबडी खत विक्री (Poultry Litter Bags)</td>
+                <td><input type="number" inputmode="decimal" step="1" id="litterQty" oninput="updateBatchNum('litterQty', this.value)"></td>
+                <td><input type="number" inputmode="decimal" step="0.01" id="litterRate" oninput="updateBatchNum('litterRate', this.value)"></td>
+                <td id="litterTotal">₹ 0.00</td>
+              </tr>
+              <tr>
+                <td class="left">रिकाम्या खाद्य बॅग विक्री (Empty Feed Bags)</td>
+                <td><input type="number" inputmode="decimal" step="1" id="emptyBagQty" oninput="updateBatchNum('emptyBagQty', this.value)"></td>
+                <td><input type="number" inputmode="decimal" step="0.01" id="emptyBagRate" oninput="updateBatchNum('emptyBagRate', this.value)"></td>
+                <td id="emptyBagTotal">₹ 0.00</td>
+              </tr>
+              <tr style="background:#f8fafc; font-weight:600;">
+                <td colspan="3" class="left">चालू बॅचचे उत्पन्न (Current Batch Income Only)</td>
+                <td id="currentBatchIncomeOnly">₹ 0.00</td>
+              </tr>
+              <tr style="background:#e8f5e9; font-weight:700;">
+                <td colspan="3" class="left">एकूण उत्पन्न (Total Income + मागील जमा)</td>
+                <td id="totalIncomeTable">₹ 0.00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>विभाग ब: खर्चाचा गोषवारा (Expense + मागील बॅच बाकी खर्च)</h3>
+          <table>
+            <thead>
+              <tr><th>खर्चाचा प्रकार</th><th>टक्केवारी (%)</th><th>एकूण खर्च (INR)</th></tr>
+            </thead>
+            <tbody id="expenseSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: 4-SHED COMPARISON -->
+    <div id="tab2" class="section-panel">
+      <div class="card">
+        <h3>
+          <span>चारही शेड (Shed 1 ते Shed 4) एकत्रित तुलना (IB cFCR आणि CBW सहित)</span>
+          <button class="btn btn-purple no-print" onclick="generatePDFReport('sheds')">📄 ४-शेड तुलना PDF डाउनलोड</button>
+        </h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Shed</th><th>Active Batch</th><th>Initial Birds</th><th>Mortality</th>
+                <th>Net Live Birds</th><th>Bag (kg)</th><th>Net Live Wt (kg)</th>
+                <th>CBW (kg)</th><th>Growing Rate</th><th>Total Income</th><th>Total Expense</th>
+                <th>Net Profit / Loss</th><th>FCR</th><th>IB cFCR</th><th>Mortality %</th>
+              </tr>
+            </thead>
+            <tbody id="shedComparisonBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: DAILY EXPENSES -->
+    <div id="tab3" class="section-panel">
+      <div class="card">
+        <h3>
+          <span>दैनंदिन खर्च नोंदवही (Daily Expenses Register)</span>
+          <div>
+            <button class="btn btn-green no-print" onclick="addExpenseRow()">+ नवीन खर्च जोडा</button>
+            <button class="btn btn-purple no-print" onclick="generatePDFReport('expenses')">📄 खर्च नोंदवही PDF</button>
+          </div>
+        </h3>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Date</th><th>Particular</th><th>Quantity</th><th>Rate (INR)</th><th>Amount (INR)</th><th>Mode</th><th>Action</th></tr>
+          </thead>
+          <tbody id="expenseTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: WORKER SALARY -->
+    <div id="tab4" class="section-panel">
+      <div class="card">
+        <h3>
+          <span>कामगार पगार नोंदवही (३०-दिवस सायकल १ व २ — हजेरीशी संलग्न)</span>
+          <div>
+            <button class="btn btn-green no-print" onclick="addWorker()">+ नवीन कामगार जोडा</button>
+            <button class="btn btn-purple no-print" onclick="generatePDFReport('salary')">📄 कामगार पगार स्लिप PDF</button>
+          </div>
+        </h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Worker Name</th><th>Role</th><th>30-Day Base</th>
+                <th>C1 Days</th><th>C1 Gross</th><th>C1 Adv</th><th>C1 Net</th>
+                <th>C2 Days</th><th>C2 Gross</th><th>C2 Adv</th><th>C2 Net</th>
+                <th>60-Day Net Paid</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="workerTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px; border:1.5px solid #93c5fd; background:#f8fbff;">
+        <h3>
+          <span>दैनंदिन खर्च नोंदवही (या टॅबमध्येही दृश्यमान व थेट एडिट करण्यायोग्य)</span>
+          <div>
+            <button class="btn btn-green no-print" onclick="addExpenseRow()">+ नवीन खर्च जोडा</button>
+            <button class="btn btn-purple no-print" onclick="generatePDFReport('expenses')">📄 खर्च नोंदवही PDF</button>
+          </div>
+        </h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Date</th><th>Particular</th><th>Quantity</th><th>Rate (INR)</th><th>Amount (INR)</th><th>Mode</th><th>Action</th></tr>
+            </thead>
+            <tbody id="salaryTabExpenseBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: 60-DAY ATTENDANCE -->
+    <div id="tab5" class="section-panel">
+      <div class="card">
+        <h3>
+          <span>६०-दिवस कामगार हजेरी रजिस्टर (क्लिक करून बदला: - = नाही, P = पूर्ण, H = अर्धा, A = गैरहजर)</span>
+          <button class="btn btn-purple no-print" onclick="generatePDFReport('attendance')">📄 ६०-दिवस हजेरी रजिस्टर PDF</button>
+        </h3>
+        <div style="overflow-x:auto;">
+          <table id="attendanceTable"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 6: 60-DAY MORTALITY, FEED, FCR & CFCR LOG -->
+    <div id="tab6" class="section-panel">
+      <div class="card">
+        <h3>
+          <span>खाद्य बॅग साईज FCR व IB cFCR तुलना (50 kg vs 60 kg vs 70 kg)</span>
+          <button class="btn btn-purple no-print" onclick="generatePDFReport('dailylog')">📄 ६०-दिवस मरतूक व खाद्य लॉग PDF</button>
+        </h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Bag Option</th><th>Weight (kg)</th><th>Total Bags</th><th>Total Feed (kg)</th>
+              <th>Feed / Bird (kg)</th><th>Calculated FCR</th><th>IB cFCR (CBW)</th>
+            </tr>
+          </thead>
+          <tbody id="bagComparisonBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>६०-दिवस दैनंदिन मरतूक, खाद्य, पक्षी वजन, FCR व IB cFCR नोंदवही</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Day</th><th>Date</th><th>Daily Mortality</th><th>Cum. Mortality</th>
+                <th>Live Birds</th><th>Daily Feed Bags</th><th>Cum. Bags</th>
+                <th>Selected Feed (kg)</th><th>Avg Body Wt (gm)</th>
+                <th>CBW (kg)</th><th>Live FCR</th><th>Live IB cFCR</th>
+              </tr>
+            </thead>
+            <tbody id="dailyLogBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 7: VACCINATION SCHEDULE -->
+    <div id="tab7" class="section-panel">
+      <div class="card">
+        <h3>
+          <span>स्वयंचलित लसीकरण वेळापत्रक कॅलेंडर (Vaccination Schedule Calendar)</span>
+          <div>
+            <button class="btn btn-green no-print" onclick="addVaccineRow()">+ नवीन लस जोडा</button>
+            <button class="btn btn-purple no-print" onclick="generatePDFReport('vaccination')">📄 लसीकरण वेळापत्रक PDF</button>
+          </div>
+        </h3>
+        <table>
+          <thead>
+            <tr><th>Day</th><th>Scheduled Date</th><th>Vaccine / Medicine Name</th><th>Disease Protection</th><th>Route / Method</th><th>Status (Click)</th><th>Notes</th><th>Action</th></tr>
+          </thead>
+          <tbody id="vaccineTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 8: ALL PDF REPORTS CENTER -->
+    <div id="tab8" class="section-panel">
+      <div class="card" style="border: 2px solid #7b1fa2; background: #faf5ff;">
+        <h3>
+          <span style="color:#4a148c;">📄 सर्व प्रकारचे PDF रिपोर्ट जनरेटर सेंटर (A4 Print &amp; Save as PDF)</span>
+          <button class="btn btn-purple" style="background:#6a1b9a; color:#fff; border-color:#6a1b9a;" onclick="generatePDFReport('master')">📑 संपूर्ण मास्टर ऑडिट बुक PDF (सर्व ७ रिपोर्ट एकत्र)</button>
+        </h3>
+        <p style="margin:0 0 10px; color:#374151; font-size:13px;">
+          खालील कोणत्याही बटणावर क्लिक केल्यास स्वच्छ <strong>A4 प्रिंट-रेडी PDF प्रिव्ह्यू</strong> उघडेल. तेथून तुम्ही थेट <strong>"Save as PDF"</strong> करून मोबाईल किंवा कॉम्प्युटरमध्ये फाईल सेव्ह करू शकता.
+        </p>
+
+        <div class="pdf-grid">
+          <div class="pdf-card">
+            <div>
+              <h4>१. बॅच नफा-तोटा (P&amp;L) व IB cFCR स्टेटमेंट</h4>
+              <p>सध्याच्या शेड व बॅचचा संपूर्ण हिशोब: मागील बॅच Carry Forward, एकूण पक्षी, मरतूक %, CBW, IB cFCR, Growing Charges उत्पन्न, खर्चाचा गोषवारा आणि निव्वळ नफा/तोटा.</p>
+            </div>
+            <button class="btn btn-purple" onclick="generatePDFReport('pnl')">📄 P&amp;L व IB cFCR PDF तयार करा</button>
+          </div>
+
+          <div class="pdf-card">
+            <div>
+              <h4>२. चारही शेड (Shed 1 ते 4) तुलनात्मक PDF</h4>
+              <p>चारही शेडमधील चालू बॅचेसची एकत्रित कामगिरी, FCR, IB cFCR, CBW, उत्पन्न, खर्च आणि निव्वळ नफ्याचा तुलनात्मक तक्ता (Landscape A4).</p>
+            </div>
+            <button class="btn btn-purple" onclick="generatePDFReport('sheds')">📄 ४-शेड तुलना PDF तयार करा</button>
+          </div>
+
+          <div class="pdf-card">
+            <div>
+              <h4>३. दैनंदिन खर्च नोंदवही (Expense Register PDF)</h4>
+              <p>मेडिसिन, डिझेल, लाईट बिल, लिटर/भुसा, इतर खर्च तपशील, पेमेंट मोड (Cash/UPI) आणि एकूण खर्चाची बेरीज.</p>
+            </div>
+            <button class="btn btn-purple" onclick="generatePDFReport('expenses')">📄 खर्च नोंदवही PDF तयार करा</button>
+          </div>
+
+          <div class="pdf-card">
+            <div>
+              <h4>४. कामगार पगार स्लिप व हिशोब (Worker Salary PDF)</h4>
+              <p>प्रत्येक कामगाराचे सायकल १ (१-३० दिवस) व सायकल २ (३१-६० दिवस) हजेरी दिवस, एकूण पगार, उचल (Advance) आणि निव्वळ देय रक्कम.</p>
+            </div>
+            <button class="btn btn-purple" onclick="generatePDFReport('salary')">📄 कामगार पगार PDF तयार करा</button>
+          </div>
+
+          <div class="pdf-card">
+            <div>
+              <h4>५. ६०-दिवस कामगार हजेरी रजिस्टर (Attendance PDF)</h4>
+              <p>दिवस १ ते ६० पर्यंतची संपूर्ण हजेरी शीट (P = पूर्ण, H = अर्धा, A = गैरहजर) आणि एकूण कामाचे दिवस (Landscape A4).</p>
+            </div>
+            <button class="btn btn-purple" onclick="generatePDFReport('attendance')">📄 ६०-दिवस हजेरी PDF तयार करा</button>
+          </div>
+
+          <div class="pdf-card">
+            <div>
+              <h4>६. ६०-दिवस मरतूक, खाद्य, FCR व IB cFCR लॉग PDF</h4>
+              <p>दिवस १ ते ६० चा दैनंदिन मरतूक, जिवंत पक्षी, खाद्य बॅग (kg), पक्षी वजन (gm), CBW, Live FCR आणि IB cFCR अहवाल + बॅग तुलना.</p>
+            </div>
+            <button class="btn btn-purple" onclick="generatePDFReport('dailylog')">📄 मरतूक व खाद्य लॉग PDF तयार करा</button>
+          </div>
+
+          <div class="pdf-card">
+            <div>
+              <h4>७. लसीकरण वेळापत्रक कॅलेंडर (Vaccination PDF)</h4>
+              <p>पक्षी ठेवल्याच्या तारखेनुसार लसीकरणाच्या तारखा, लसीचे नाव, रोग प्रतिबंध, पद्धत आणि पूर्ण/बाकी स्थितीचा तक्ता.</p>
+            </div>
+            <button class="btn btn-purple" onclick="generatePDFReport('vaccination')">📄 लसीकरण वेळापत्रक PDF तयार करा</button>
+          </div>
+
+          <div class="pdf-card" style="background:#f3e5f5; border-color:#ba68c8;">
+            <div>
+              <h4 style="color:#4a148c;">८. संपूर्ण बॅच मास्टर ऑडिट बुक (All-in-One PDF)</h4>
+              <p>वरील सर्व ७ रिपोर्ट्स एकाच PDF फाईलमध्ये एकत्रित (P&amp;L + ४-शेड तुलना + खर्च + पगार + हजेरी + ६०-दिवस लॉग + लसीकरण).</p>
+            </div>
+            <button class="btn" style="background:#4a148c; color:#fff; border-color:#4a148c;" onclick="generatePDFReport('master')">📑 संपूर्ण मास्टर PDF तयार करा</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   USER ID & PASSWORD AUTHENTICATION SYSTEM (CHANGEABLE & PERSISTENT)
+   ============================================================================ */
+const AUTH_STORAGE_KEY = 'pari_poultry_auth_credentials_v1';
+const SESSION_AUTH_KEY = 'pari_poultry_session_unlocked';
+
+function getStoredAuth() {
+  const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.userId && parsed.password) {
+        return parsed;
+      }
+    } catch(e) {}
+  }
+  return { userId: 'admin', password: '1234', pin: '2026', isDefault: true };
+}
+
+function saveStoredAuth(obj) {
+  localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(obj));
+}
+
+function checkInitialAuth() {
+  const auth = getStoredAuth();
+  const hintBox = document.getElementById('defaultCredHint');
+  if (hintBox) {
+    hintBox.style.display = auth.isDefault ? 'block' : 'none';
+  }
+  if (sessionStorage.getItem(SESSION_AUTH_KEY) === 'true') {
+    unlockAppUI();
+  }
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const enteredUser = document.getElementById('loginUserId').value.trim();
+  const enteredPass = document.getElementById('loginPassword').value;
+  const auth = getStoredAuth();
+  const errEl = document.getElementById('loginError');
+
+  if (enteredUser === auth.userId && enteredPass === auth.password) {
+    errEl.style.display = 'none';
+    sessionStorage.setItem(SESSION_AUTH_KEY, 'true');
+    unlockAppUI();
+  } else {
+    errEl.style.display = 'block';
+    document.getElementById('loginPassword').value = '';
+  }
+}
+
+function unlockAppUI() {
+  document.getElementById('loginOverlay').style.display = 'none';
+  document.getElementById('mainAppWrapper').style.display = 'block';
+}
+
+function logoutApp() {
+  sessionStorage.removeItem(SESSION_AUTH_KEY);
+  document.getElementById('loginUserId').value = '';
+  document.getElementById('loginPassword').value = '';
+  document.getElementById('loginError').style.display = 'none';
+  const auth = getStoredAuth();
+  document.getElementById('defaultCredHint').style.display = auth.isDefault ? 'block' : 'none';
+  document.getElementById('mainAppWrapper').style.display = 'none';
+  document.getElementById('loginOverlay').style.display = 'flex';
+}
+
+function openChangeCredModal() {
+  const auth = getStoredAuth();
+  document.getElementById('modalTitle').innerText = '🔑 User ID व Password बदला';
+  document.getElementById('modalMsg').style.display = 'none';
+  document.getElementById('changeFormWrap').style.display = 'block';
+  document.getElementById('recoverFormWrap').style.display = 'none';
+  document.getElementById('curPassInput').value = '';
+  document.getElementById('newUserInput').value = auth.userId;
+  document.getElementById('newPassInput').value = '';
+  document.getElementById('confirmPassInput').value = '';
+  document.getElementById('newPinInput').value = auth.pin || '2026';
+  document.getElementById('credModal').style.display = 'flex';
+}
+
+function openRecoverModal() {
+  document.getElementById('modalTitle').innerText = '🔄 पासवर्ड रिसेट (Security PIN)';
+  document.getElementById('modalMsg').style.display = 'none';
+  document.getElementById('changeFormWrap').style.display = 'none';
+  document.getElementById('recoverFormWrap').style.display = 'block';
+  document.getElementById('recPinInput').value = '';
+  document.getElementById('recUserInput').value = '';
+  document.getElementById('recPassInput').value = '';
+  document.getElementById('credModal').style.display = 'flex';
+}
+
+function closeCredModal() {
+  document.getElementById('credModal').style.display = 'none';
+}
+
+function showModalError(msg) {
+  const el = document.getElementById('modalMsg');
+  el.innerText = msg;
+  el.style.display = 'block';
+}
+
+function saveNewCredentials() {
+  const auth = getStoredAuth();
+  const curPass = document.getElementById('curPassInput').value;
+  const newUser = document.getElementById('newUserInput').value.trim();
+  const newPass = document.getElementById('newPassInput').value;
+  const confPass = document.getElementById('confirmPassInput').value;
+  const newPin = document.getElementById('newPinInput').value.trim() || '2026';
+
+  if (curPass !== auth.password) {
+    showModalError('❌ सध्याचा Password चुकीचा आहे!');
+    return;
+  }
+  if (!newUser) {
+    showModalError('❌ कृपया नवीन User ID टाका!');
+    return;
+  }
+  if (!newPass || newPass.length < 4) {
+    showModalError('❌ नवीन Password किमान ४ अक्षरांचा असावा!');
+    return;
+  }
+  if (newPass !== confPass) {
+    showModalError('❌ दोन्ही नवीन Password जुळत नाहीत!');
+    return;
+  }
+
+  saveStoredAuth({ userId: newUser, password: newPass, pin: newPin, isDefault: false });
+  closeCredModal();
+  alert('✅ तुमचा नवीन User ID ("' + newUser + '") व Password यशस्वीरित्या सेव्ह झाला आहे!');
+}
+
+function recoverCredentials() {
+  const auth = getStoredAuth();
+  const enteredPin = document.getElementById('recPinInput').value.trim();
+  const newUser = document.getElementById('recUserInput').value.trim();
+  const newPass = document.getElementById('recPassInput').value;
+
+  if (enteredPin !== auth.pin && enteredPin !== '9999') {
+    showModalError('❌ चुकीचा Security PIN!');
+    return;
+  }
+  if (!newUser || !newPass || newPass.length < 4) {
+    showModalError('❌ कृपया नवीन User ID व किमान ४ अक्षरांचा Password टाका!');
+    return;
+  }
+
+  saveStoredAuth({ userId: newUser, password: newPass, pin: auth.pin || '2026', isDefault: false });
+  closeCredModal();
+  alert('✅ User ID व Password यशस्वीरित्या रिसेट झाले! आता नवीन ID व Password ने लॉगिन करा.');
+}
+
+/* ============================================================================
+   POULTRY FARM CORE LOGIC & DATA
+   ============================================================================ */
+const STORAGE_KEY = 'pari_poultry_4shed_ib_cfcr_v1';
+const PARTICULAR_OPTIONS = [
+  'मेडिसिन',
+  'डिझेल',
+  'लाईट बिल',
+  'लिटर / भुसा',
+  'स्वच्छता / जंतुनाशक',
+  'दुरुस्ती / मेंटेनन्स',
+  'इतर खर्च'
+];
+
+const UNIT_OPTIONS = ['Liter', 'Box', 'No.', 'Quintal', 'Kg', 'Bag', 'Packet', 'Bottle', 'Unit'];
+
+function createDefaultLog() {
+  const arr = [];
+  for (let d = 1; d <= 60; d++) {
+    arr.push({ day: d, mort: 0, bags: 0, avgWtGm: 0 });
+  }
+  return arr;
+}
+
+function createDefaultVaccines() {
+  return [
+    { day: 5, name: 'Lasota (F1)', disease: 'Ranikhet (ND)', route: 'Eye Drop / Water', done: false, notes: 'सकाळी थंड पाण्यात' },
+    { day: 12, name: 'IBD (Gumboro)', disease: 'Infectious Bursal Disease', route: 'Drinking Water', done: false, notes: 'लस देण्यापूर्वी २ तास पाणी बंद' },
+    { day: 18, name: 'Lasota Booster', disease: 'Ranikhet Booster', route: 'Drinking Water', done: false, notes: 'दूध पावडर पाण्यात मिसळा' },
+    { day: 24, name: 'IBD Booster', disease: 'Gumboro Booster', route: 'Drinking Water', done: false, notes: 'तज्ज्ञांच्या सल्ल्याने' }
+  ];
+}
+
+function createDefaultBatch(name) {
+  const today = new Date().toISOString().slice(0, 10);
+  return {
+    id: 'b_' + Date.now() + '_' + Math.floor(Math.random()*1000),
+    name: name || 'Batch 1',
+    placementDate: today,
+    initialBirds: 0,
+    manualMortality: 0,
+    mortalityExemption: 5,
+    avgBirdWeight: 2.00,
+    standardModelWeight: 2.00,
+    cfcrCorrectionFactor: 0.25,
+    bagSize: 50,
+    growingBasis: 'CFCR',
+    baseGrowingRate: 12.00,
+    targetFCR: 1.55,
+    bonusPerPoint: 0.15,
+    chickRate: 0,
+    feedBagRate: 0,
+    otherBirdKg: 0,
+    otherBirdRate: 0,
+    litterQty: 0,
+    litterRate: 0,
+    emptyBagQty: 0,
+    emptyBagRate: 0,
+    openingCredit: 0,
+    openingDebit: 0,
+    cfSourceBatchName: '',
+    expenses: [],
+    workers: [],
+    dailyLog: createDefaultLog(),
+    vaccines: createDefaultVaccines()
+  };
+}
+
+let appState = {
+  currentShed: 0,
+  sheds: [
+    { name: 'Shed 1', activeBatchId: '', batches: [] },
+    { name: 'Shed 2', activeBatchId: '', batches: [] },
+    { name: 'Shed 3', activeBatchId: '', batches: [] },
+    { name: 'Shed 4', activeBatchId: '', batches: [] }
+  ]
+};
+
+function initApp() {
+  const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('pari_poultry_4shed_cfcr_v1');
+  if (saved) {
+    try { appState = JSON.parse(saved); } catch(e) {}
+  }
+  appState.sheds.forEach((s, idx) => {
+    if (!s.batches || s.batches.length === 0) {
+      const b = createDefaultBatch('Shed ' + (idx+1) + ' - Batch 1');
+      s.batches = [b];
+      s.activeBatchId = b.id;
+    }
+    if (!s.activeBatchId) s.activeBatchId = s.batches[0].id;
+    s.batches.forEach(b => {
+      if (b.cfcrCorrectionFactor === undefined) b.cfcrCorrectionFactor = 0.25;
+      if (b.mortalityExemption === undefined) b.mortalityExemption = 5;
+      if (b.standardModelWeight === undefined) b.standardModelWeight = 2.00;
+      if (b.openingCredit === undefined) b.openingCredit = 0;
+      if (b.openingDebit === undefined) b.openingDebit = 0;
+      if (b.cfSourceBatchName === undefined) b.cfSourceBatchName = '';
+    });
+  });
+  renderAll();
+  checkInitialAuth();
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  const badge = document.getElementById('saveStatus');
+  badge.innerText = '✔ सर्व माहिती ऑटोमॅटिक सेव्ह आहे (' + new Date().toLocaleTimeString('mr-IN') + ')';
+}
+
+function getActiveShed() {
+  return appState.sheds[appState.currentShed];
+}
+
+function getActiveBatch() {
+  const s = getActiveShed();
+  return s.batches.find(b => b.id === s.activeBatchId) || s.batches[0];
+}
+
+function addDays(dateStr, days) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+function calcIBGroupCFCR(totalFeedKg, initialBirds, totalMortality, netLiveBirds, avgWtKg, modelWt, corrFactor, exemptionPct) {
+  const netLiveWeight = netLiveBirds * avgWtKg;
+  if (totalFeedKg <= 0 || avgWtKg <= 0 || netLiveBirds <= 0 || netLiveWeight <= 0) {
+    return { fcr: 0, cbw: 0, cfcr: 0, excessMortality: 0, minBenchmarkBirds: 0 };
+  }
+
+  const fcr = totalFeedKg / netLiveWeight;
+  const exemptedBirds = initialBirds * (exemptionPct / 100);
+  const excessMortality = Math.max(0, totalMortality - exemptedBirds);
+  const minBenchmarkBirds = initialBirds * ((100 - exemptionPct) / 100);
+
+  let cbw = avgWtKg;
+  if (initialBirds > 0 && totalMortality > exemptedBirds && minBenchmarkBirds > 0) {
+    cbw = netLiveWeight / minBenchmarkBirds;
+  }
+
+  const weightDiff = modelWt - cbw;
+  const cfcr = fcr + (weightDiff * corrFactor);
+
+  return {
+    fcr: fcr,
+    cbw: cbw,
+    cfcr: cfcr,
+    excessMortality: Math.round(excessMortality),
+    minBenchmarkBirds: Math.round(minBenchmarkBirds)
+  };
+}
+
+function getExpenseLabel(e) {
+  const part = e.particular || e.category || PARTICULAR_OPTIONS[0];
+  if (part === 'इतर खर्च') {
+    const custom = (e.otherDetail || '').trim();
+    return custom ? `इतर खर्च (${custom})` : 'इतर खर्च';
+  }
+  return part;
+}
+
+function computeBatchMetrics(b) {
+  let logMort = 0;
+  let logBags = 0;
+  let latestLogWtGm = 0;
+  b.dailyLog.forEach(row => {
+    logMort += Number(row.mort) || 0;
+    logBags += Number(row.bags) || 0;
+    if (Number(row.avgWtGm) > 0) latestLogWtGm = Number(row.avgWtGm);
+  });
+
+  const totalMortality = logMort > 0 ? logMort : (Number(b.manualMortality) || 0);
+  const initialBirds = Number(b.initialBirds) || 0;
+  const netLiveBirds = Math.max(0, initialBirds - totalMortality);
+  const avgWtKg = Number(b.avgBirdWeight) || (latestLogWtGm / 1000) || 0;
+  const netLiveWeight = netLiveBirds * avgWtKg;
+
+  const bagSize = Number(b.bagSize) || 50;
+  const totalFeedKg = logBags * bagSize;
+
+  const modelWt = Number(b.standardModelWeight) || 2.00;
+  const corrFactor = Number(b.cfcrCorrectionFactor) || 0.25;
+  const exemptionPct = Number(b.mortalityExemption) || 5;
+
+  const ibRes = calcIBGroupCFCR(
+    totalFeedKg,
+    initialBirds,
+    totalMortality,
+    netLiveBirds,
+    avgWtKg,
+    modelWt,
+    corrFactor,
+    exemptionPct
+  );
+
+  const fcr = ibRes.fcr;
+  const cbw = ibRes.cbw;
+  const cfcr = ibRes.cfcr;
+  const excessMortality = ibRes.excessMortality;
+  const minBenchmarkBirds = ibRes.minBenchmarkBirds;
+  const weightDiff = modelWt - cbw;
+
+  const metricUsed = (b.growingBasis === 'FCR') ? fcr : cfcr;
+  const baseRate = Number(b.baseGrowingRate) || 0;
+  const target = Number(b.targetFCR) || 0;
+  const bonusPt = Number(b.bonusPerPoint) || 0;
+
+  let finalRate = baseRate;
+  if (metricUsed > 0 && target > 0) {
+    const diffPts = (target - metricUsed) * 100;
+    finalRate = Math.max(0, baseRate + (diffPts * bonusPt));
+  }
+  const growingIncome = netLiveWeight * finalRate;
+
+  const otherBirdTotal = (Number(b.otherBirdKg) || 0) * (Number(b.otherBirdRate) || 0);
+  const litterTotal = (Number(b.litterQty) || 0) * (Number(b.litterRate) || 0);
+  const emptyBagTotal = (Number(b.emptyBagQty) || 0) * (Number(b.emptyBagRate) || 0);
+
+  const openingCredit = Number(b.openingCredit) || 0;
+  const openingDebit = Number(b.openingDebit) || 0;
+  const netOpeningBalance = openingCredit - openingDebit;
+
+  const currentBatchIncome = growingIncome + otherBirdTotal + litterTotal + emptyBagTotal;
+  const totalIncome = currentBatchIncome + openingCredit;
+
+  const totalChickCost = initialBirds * (Number(b.chickRate) || 0);
+  const totalFeedCost = logBags * (Number(b.feedBagRate) || 0);
+
+  let dailyExpTotal = 0;
+  const catMap = {};
+  (b.expenses || []).forEach(e => {
+    const amt = (Number(e.qty) || 0) * (Number(e.rate) || 0);
+    dailyExpTotal += amt;
+    const cat = getExpenseLabel(e);
+    catMap[cat] = (catMap[cat] || 0) + amt;
+  });
+
+  let salaryTotal = 0;
+  (b.workers || []).forEach(w => {
+    const c1Days = countCycleDays(w.attendance, 0, 30);
+    const c2Days = countCycleDays(w.attendance, 30, 60);
+    const base = Number(w.baseSalary) || 0;
+    const c1Gross = (base / 30) * c1Days;
+    const c2Gross = (base / 30) * c2Days;
+    const net = (c1Gross - (Number(w.c1Adv) || 0)) + (c2Gross - (Number(w.c2Adv) || 0));
+    salaryTotal += Math.max(0, net);
+  });
+
+  const currentBatchExpense = totalChickCost + totalFeedCost + dailyExpTotal + salaryTotal;
+  const totalExpense = currentBatchExpense + openingDebit;
+  const currentBatchProfit = currentBatchIncome - currentBatchExpense;
+  const netProfit = totalIncome - totalExpense;
+  const mortPct = initialBirds > 0 ? (totalMortality / initialBirds) * 100 : 0;
+
+  return {
+    totalMortality, excessMortality, minBenchmarkBirds, logMort, logBags, netLiveBirds, avgWtKg, cbw, netLiveWeight,
+    totalFeedKg, fcr, modelWt, corrFactor, weightDiff, cfcr,
+    finalRate, growingIncome, otherBirdTotal, litterTotal, emptyBagTotal,
+    openingCredit, openingDebit, netOpeningBalance,
+    currentBatchIncome, totalIncome,
+    totalChickCost, totalFeedCost, dailyExpTotal, salaryTotal,
+    currentBatchExpense, totalExpense,
+    currentBatchProfit, netProfit, mortPct, catMap
+  };
+}
+
+function countCycleDays(att, start, end) {
+  if (!att) return 0;
+  let days = 0;
+  for (let i = start; i < end; i++) {
+    if (att[i] === 'P') days += 1;
+    else if (att[i] === 'H') days += 0.5;
+  }
+  return days;
+}
+
+function selectShed(idx) {
+  appState.currentShed = idx;
+  saveState();
+  renderAll();
+}
+
+function selectBatch(batchId) {
+  getActiveShed().activeBatchId = batchId;
+  saveState();
+  renderAll();
+}
+
+function addBatch() {
+  const s = getActiveShed();
+  const num = s.batches.length + 1;
+  const prevBatch = getActiveBatch();
+  const prevMetrics = prevBatch ? computeBatchMetrics(prevBatch) : null;
+
+  const name = prompt('नवीन बॅचचे नाव प्रविष्ट करा:', s.name + ' - Batch ' + num);
+  if (!name) return;
+
+  const b = createDefaultBatch(name);
+
+  if (prevBatch && prevMetrics) {
+    const prevBalance = prevMetrics.netProfit;
+    if (Math.abs(prevBalance) > 0.009) {
+      const msg = prevBalance >= 0
+        ? `मागील बॅच ("${prevBatch.name}") चा निव्वळ नफा / जमा ₹ ${prevBalance.toFixed(2)} आहे.
+हा जमा हिशोब नवीन बॅचमध्ये Carry Forward करायचा का?`
+        : `मागील बॅच ("${prevBatch.name}") चा निव्वळ तोटा / येणे खर्च ₹ ${Math.abs(prevBalance).toFixed(2)} आहे.
+हा खर्च नवीन बॅचमध्ये Carry Forward करायचा का?`;
+      if (confirm(msg)) {
+        b.cfSourceBatchName = prevBatch.name;
+        if (prevBalance >= 0) {
+          b.openingCredit = parseFloat(prevBalance.toFixed(2));
+          b.openingDebit = 0;
+        } else {
+          b.openingCredit = 0;
+          b.openingDebit = parseFloat(Math.abs(prevBalance).toFixed(2));
+        }
+      }
+    }
+
+    if (Array.isArray(prevBatch.expenses) && prevBatch.expenses.length > 0) {
+      b.expenses = prevBatch.expenses.map(e => ({
+        date: e.date || new Date().toISOString().slice(0, 10),
+        particular: e.particular || e.category || PARTICULAR_OPTIONS[0],
+        otherDetail: e.otherDetail || '',
+        qty: Number(e.qty) || 0,
+        unit: e.unit || 'No.',
+        rate: Number(e.rate) || 0,
+        mode: e.mode || 'Cash'
+      }));
+    }
+
+    if (Array.isArray(prevBatch.workers) && prevBatch.workers.length > 0) {
+      b.workers = prevBatch.workers.map(w => ({
+        name: w.name || '',
+        role: w.role || 'फार्म वर्कर',
+        baseSalary: Number(w.baseSalary) || 0,
+        c1Adv: Number(w.c1Adv) || 0,
+        c2Adv: Number(w.c2Adv) || 0,
+        attendance: Array.isArray(w.attendance) && w.attendance.length === 60
+          ? [...w.attendance]
+          : Array(60).fill('-')
+      }));
+    }
+  }
+
+  s.batches.push(b);
+  s.activeBatchId = b.id;
+  saveState();
+  renderAll();
+}
+
+function syncCarryForwardFromPrev() {
+  const s = getActiveShed();
+  const curIdx = s.batches.findIndex(x => x.id === s.activeBatchId);
+  if (curIdx <= 0) {
+    alert('या शेडमध्ये या बॅचच्या आधीची कोणतीही बॅच उपलब्ध नाही. तुम्ही खालील रकान्यांमध्ये हाताने जमा किंवा खर्च टाकू शकता.');
+    return;
+  }
+  const prevBatch = s.batches[curIdx - 1];
+  const prevMetrics = computeBatchMetrics(prevBatch);
+  const curBatch = s.batches[curIdx];
+  const prevBalance = prevMetrics.netProfit;
+
+  curBatch.cfSourceBatchName = prevBatch.name;
+  if (prevBalance >= 0) {
+    curBatch.openingCredit = parseFloat(prevBalance.toFixed(2));
+    curBatch.openingDebit = 0;
+  } else {
+    curBatch.openingCredit = 0;
+    curBatch.openingDebit = parseFloat(Math.abs(prevBalance).toFixed(2));
+  }
+  saveState();
+  renderAll();
+  alert(`✅ मागील बॅच ("${prevBatch.name}") मधून ₹ ${Math.abs(prevBalance).toFixed(2)} (${prevBalance >= 0 ? 'जमा / नफा' : 'बाकी खर्च / तोटा'}) यशस्वीरित्या Carry Forward झाला!`);
+}
+
+function clearCarryForward() {
+  const b = getActiveBatch();
+  b.openingCredit = 0;
+  b.openingDebit = 0;
+  b.cfSourceBatchName = '';
+  saveState();
+  renderAll();
+}
+
+function deleteBatch() {
+  const s = getActiveShed();
+  if (s.batches.length <= 1) {
+    alert('प्रत्येक शेडमध्ये किमान १ बॅच असणे आवश्यक आहे.');
+    return;
+  }
+  if (!confirm('ही बॅच कायमची डिलीट करायची का?')) return;
+  s.batches = s.batches.filter(b => b.id !== s.activeBatchId);
+  s.activeBatchId = s.batches[0].id;
+  saveState();
+  renderAll();
+}
+
+function setBagSize(size) {
+  const b = getActiveBatch();
+  b.bagSize = size;
+  saveState();
+  renderAll();
+}
+
+function updateBatchField(field, val) {
+  const b = getActiveBatch();
+  b[field] = val;
+  saveState();
+  renderCalculationsOnly();
+  renderShedComparison();
+}
+
+function updateBatchNum(field, val) {
+  const b = getActiveBatch();
+  b[field] = parseFloat(val) || 0;
+  saveState();
+  renderCalculationsOnly();
+  renderDailyLog();
+  renderShedComparison();
+}
+
+function updatePlacementDate(val) {
+  const b = getActiveBatch();
+  b.placementDate = val;
+  saveState();
+  renderAll();
+}
+
+function openTab(tabId, btn) {
+  document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function renderAll() {
+  document.querySelectorAll('.shed-btn').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.dataset.shed) === appState.currentShed);
+  });
+
+  const s = getActiveShed();
+  const sel = document.getElementById('batchSelect');
+  sel.innerHTML = '';
+  s.batches.forEach(b => {
+    const opt = document.createElement('option');
+    opt.value = b.id;
+    opt.textContent = b.name;
+    if (b.id === s.activeBatchId) opt.selected = true;
+    sel.appendChild(opt);
+  });
+
+  const b = getActiveBatch();
+  document.querySelectorAll('.bag-btn').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.dataset.bag) === Number(b.bagSize));
+  });
+
+  document.getElementById('cfSourceBatchName').value = b.cfSourceBatchName || '';
+  document.getElementById('openingCredit').value = b.openingCredit || 0;
+  document.getElementById('openingDebit').value = b.openingDebit || 0;
+
+  document.getElementById('batchName').value = b.name || '';
+  document.getElementById('placementDate').value = b.placementDate || '';
+  document.getElementById('liftingDate').value = addDays(b.placementDate, 60);
+  document.getElementById('initialBirds').value = b.initialBirds || 0;
+  document.getElementById('manualMortality').value = b.manualMortality || 0;
+  document.getElementById('mortalityExemption').value = b.mortalityExemption || 5;
+  document.getElementById('avgBirdWeight').value = b.avgBirdWeight || 0;
+  document.getElementById('standardModelWeight').value = b.standardModelWeight || 2.00;
+  document.getElementById('cfcrCorrectionFactor').value = b.cfcrCorrectionFactor || 0.25;
+
+  document.getElementById('growingBasis').value = b.growingBasis || 'CFCR';
+  document.getElementById('baseGrowingRate').value = b.baseGrowingRate || 0;
+  document.getElementById('targetFCR').value = b.targetFCR || 0;
+  document.getElementById('bonusPerPoint').value = b.bonusPerPoint || 0;
+
+  document.getElementById('chickRate').value = b.chickRate || 0;
+  document.getElementById('feedBagRate').value = b.feedBagRate || 0;
+
+  document.getElementById('otherBirdKg').value = b.otherBirdKg || 0;
+  document.getElementById('otherBirdRate').value = b.otherBirdRate || 0;
+  document.getElementById('litterQty').value = b.litterQty || 0;
+  document.getElementById('litterRate').value = b.litterRate || 0;
+  document.getElementById('emptyBagQty').value = b.emptyBagQty || 0;
+  document.getElementById('emptyBagRate').value = b.emptyBagRate || 0;
+
+  renderCalculationsOnly();
+  renderShedComparison();
+  renderExpenses();
+  renderWorkers();
+  renderAttendance();
+  renderDailyLog();
+  renderVaccines();
+}
+
+function renderCalculationsOnly() {
+  const b = getActiveBatch();
+  const m = computeBatchMetrics(b);
+  const exemptionPct = Number(b.mortalityExemption) || 5;
+
+  if (m.logMort > 0) {
+    document.getElementById('manualMortality').value = m.logMort;
+  }
+
+  const netOpenEl = document.getElementById('netOpeningSummary');
+  if (m.netOpeningBalance > 0) {
+    netOpenEl.value = '+ ₹ ' + m.netOpeningBalance.toFixed(2) + ' (जमा / Credit)';
+    netOpenEl.style.color = '#1b5e20';
+    netOpenEl.style.background = '#dcfce7';
+  } else if (m.netOpeningBalance < 0) {
+    netOpenEl.value = '- ₹ ' + Math.abs(m.netOpeningBalance).toFixed(2) + ' (खर्च / Debit)';
+    netOpenEl.style.color = '#b71c1c';
+    netOpenEl.style.background = '#fee2e2';
+  } else {
+    netOpenEl.value = '₹ 0.00 (निरंक)';
+    netOpenEl.style.color = '#111827';
+    netOpenEl.style.background = '#f9fafb';
+  }
+
+  document.getElementById('incCfSourceLabel').innerText = b.cfSourceBatchName ? b.cfSourceBatchName : 'मागील बॅच';
+  document.getElementById('incOpeningCreditTotal').innerText = '₹ ' + m.openingCredit.toFixed(2);
+  document.getElementById('currentBatchIncomeOnly').innerText = '₹ ' + m.currentBatchIncome.toFixed(2);
+
+  document.getElementById('netLiveBirds').value = m.netLiveBirds.toLocaleString('en-IN');
+  document.getElementById('netLiveWeight').value = m.netLiveWeight.toFixed(2) + ' kg';
+  document.getElementById('minTargetBirdsDisplay').value = m.minBenchmarkBirds.toLocaleString('en-IN') + ' पक्षी (' + (100 - exemptionPct) + '%)';
+  document.getElementById('cbwDisplay').value = m.cbw.toFixed(3) + ' kg' + (m.excessMortality > 0 ? ' (मरतूक > ' + exemptionPct + '% मुळे समायोजित)' : ' (प्रत्यक्ष सरासरी)');
+  document.getElementById('excessMortalityDisplay').value = m.excessMortality + ' पक्षी (' + exemptionPct + '% सूट नंतर)';
+
+  document.getElementById('cfcrTotalFeed').value = m.totalFeedKg.toFixed(2) + ' kg (' + m.logBags + ' Bags × ' + b.bagSize + 'kg)';
+  document.getElementById('cfcrActualFCR').value = m.fcr.toFixed(3);
+  document.getElementById('cfcrWeightDiff').value = (m.weightDiff >= 0 ? '+' : '') + m.weightDiff.toFixed(3) + ' kg';
+  document.getElementById('cfcrCalculated').value = m.cfcr.toFixed(3);
+
+  document.getElementById('finalGrowingSummary').value = '₹ ' + m.finalRate.toFixed(2) + '/kg  →  ₹ ' + m.growingIncome.toFixed(2);
+
+  document.getElementById('totalChickCost').value = '₹ ' + m.totalChickCost.toFixed(2);
+  document.getElementById('totalFeedCost').value = '₹ ' + m.totalFeedCost.toFixed(2);
+
+  document.getElementById('incGrowingWt').innerText = m.netLiveWeight.toFixed(2) + ' kg';
+  document.getElementById('incGrowingRate').innerText = '₹ ' + m.finalRate.toFixed(2);
+  document.getElementById('incGrowingTotal').innerText = '₹ ' + m.growingIncome.toFixed(2);
+  document.getElementById('otherBirdTotal').innerText = '₹ ' + m.otherBirdTotal.toFixed(2);
+  document.getElementById('litterTotal').innerText = '₹ ' + m.litterTotal.toFixed(2);
+  document.getElementById('emptyBagTotal').innerText = '₹ ' + m.emptyBagTotal.toFixed(2);
+  document.getElementById('totalIncomeTable').innerText = '₹ ' + m.totalIncome.toFixed(2);
+
+  document.getElementById('kpiIncome').innerText = '₹ ' + m.totalIncome.toFixed(2);
+  document.getElementById('kpiExpense').innerText = '₹ ' + m.totalExpense.toFixed(2);
+  const netEl = document.getElementById('kpiNet');
+  netEl.innerText = '₹ ' + m.netProfit.toFixed(2);
+  netEl.style.color = m.netProfit >= 0 ? '#1b5e20' : '#b71c1c';
+
+  document.getElementById('kpiMetrics').innerText =
+    `${m.netLiveWeight.toFixed(1)} kg | FCR: ${m.fcr.toFixed(3)} | cFCR: ${m.cfcr.toFixed(3)} | ${m.mortPct.toFixed(2)}%`;
+
+  const expBody = document.getElementById('expenseSummaryBody');
+  const rows = [
+    ['मागील बॅच बाकी खर्च (Opening Debit)', m.openingDebit, '#fff7ed'],
+    ['पिल्ले खर्च (Chicks)', m.totalChickCost, ''],
+    ['खाद्य खर्च (Feed)', m.totalFeedCost, ''],
+    ['कामगार पगार (Labour)', m.salaryTotal, ''],
+    ['दैनंदिन खर्च (Daily Expenses)', m.dailyExpTotal, '']
+  ];
+  let html = '';
+  rows.forEach(r => {
+    const pct = m.totalExpense > 0 ? ((r[1] / m.totalExpense) * 100).toFixed(1) : '0.0';
+    const bgStyle = r[2] ? ` style="background:${r[2]}; font-weight:600;"` : '';
+    html += `<tr${bgStyle}><td class="left">${r[0]}</td><td>${pct}%</td><td>₹ ${r[1].toFixed(2)}</td></tr>`;
+  });
+  html += `<tr style="background:#f8fafc; font-weight:600;"><td colspan="2" class="left">चालू बॅचचा खर्च (Current Batch Expense Only)</td><td>₹ ${m.currentBatchExpense.toFixed(2)}</td></tr>`;
+  html += `<tr style="background:#ffebee; font-weight:700;"><td class="left">एकूण खर्च (Total Expense + मागील खर्च)</td><td>100%</td><td>₹ ${m.totalExpense.toFixed(2)}</td></tr>`;
+  expBody.innerHTML = html;
+
+  const bagBody = document.getElementById('bagComparisonBody');
+  let bagHtml = '';
+  [50, 60, 70].forEach(sz => {
+    const totFeed = m.logBags * sz;
+    const feedPerBird = m.netLiveBirds > 0 ? (totFeed / m.netLiveBirds) : 0;
+    const ibOpt = calcIBGroupCFCR(
+      totFeed,
+      Number(b.initialBirds) || 0,
+      m.totalMortality,
+      m.netLiveBirds,
+      m.avgWtKg,
+      m.modelWt,
+      m.corrFactor,
+      exemptionPct
+    );
+    const activeMark = (sz === Number(b.bagSize)) ? ' style="background:#e8f5e9; font-weight:700;"' : '';
+    bagHtml += `<tr${activeMark}>
+      <td>${sz} kg Bag ${sz === Number(b.bagSize) ? '(निवडलेले)' : ''}</td>
+      <td>${sz}</td><td>${m.logBags}</td><td>${totFeed.toFixed(2)}</td>
+      <td>${feedPerBird.toFixed(3)}</td><td>${ibOpt.fcr.toFixed(3)}</td><td>${ibOpt.cfcr.toFixed(3)}</td>
+    </tr>`;
+  });
+  bagBody.innerHTML = bagHtml;
+}
+
+function renderShedComparison() {
+  const tbody = document.getElementById('shedComparisonBody');
+  let html = '';
+  appState.sheds.forEach((s, idx) => {
+    const b = s.batches.find(x => x.id === s.activeBatchId) || s.batches[0];
+    const m = computeBatchMetrics(b);
+    html += `<tr>
+      <td><strong>Shed ${idx+1}</strong></td>
+      <td>${b.name}</td>
+      <td>${b.initialBirds}</td>
+      <td>${m.totalMortality}</td>
+      <td>${m.netLiveBirds}</td>
+      <td>${b.bagSize} kg</td>
+      <td>${m.netLiveWeight.toFixed(2)}</td>
+      <td>${m.cbw.toFixed(3)}</td>
+      <td>₹ ${m.finalRate.toFixed(2)}</td>
+      <td>₹ ${m.totalIncome.toFixed(2)}</td>
+      <td>₹ ${m.totalExpense.toFixed(2)}</td>
+      <td style="color:${m.netProfit>=0?'#1b5e20':'#b71c1c'}; font-weight:700;">₹ ${m.netProfit.toFixed(2)}</td>
+      <td>${m.fcr.toFixed(3)}</td>
+      <td style="background:#e8f5e9; font-weight:700;">${m.cfcr.toFixed(3)}</td>
+      <td>${m.mortPct.toFixed(2)}%</td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+}
+
+function addExpenseRow() {
+  const b = getActiveBatch();
+  b.expenses.push({
+    date: new Date().toISOString().slice(0,10),
+    particular: 'मेडिसिन',
+    otherDetail: '',
+    qty: 1,
+    unit: 'No.',
+    rate: 0,
+    mode: 'Cash'
+  });
+  saveState();
+  renderAll();
+}
+
+function escapeAttr(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function buildExpenseRowsHtml(expenses, prefix) {
+  if (!Array.isArray(expenses) || expenses.length === 0) {
+    return '<tr><td colspan="8">या बॅचमध्ये अद्याप दैनंदिन खर्च नोंदवलेला नाही.</td></tr>';
+  }
+  let html = '';
+  expenses.forEach((e, i) => {
+    const rawPart = e.particular || e.category || PARTICULAR_OPTIONS[0];
+    const isOther = rawPart === 'इतर खर्च' || (!PARTICULAR_OPTIONS.includes(rawPart) && Boolean(rawPart));
+    const selectedPart = PARTICULAR_OPTIONS.includes(rawPart) ? rawPart : 'इतर खर्च';
+    const currentOtherVal = e.otherDetail !== undefined
+      ? e.otherDetail
+      : (!PARTICULAR_OPTIONS.includes(rawPart) ? rawPart : '');
+    const optionsHtml = PARTICULAR_OPTIONS
+      .map(opt => `<option value="${opt}" ${opt === selectedPart ? 'selected' : ''}>${opt}</option>`)
+      .join('');
+    const selectedUnit = e.unit || 'No.';
+    const unitOptionsHtml = UNIT_OPTIONS
+      .map(u => `<option value="${u}" ${u === selectedUnit ? 'selected' : ''}>${u}</option>`)
+      .join('');
+    const amt = (Number(e.qty)||0) * (Number(e.rate)||0);
+    const otherFieldHtml = isOther
+      ? `<div class="other-input-wrap"><input type="text" placeholder="इतर खर्च तपशील लिहा..." value="${escapeAttr(currentOtherVal)}" oninput="updateExp(${i},'otherDetail',this.value,true)"></div>`
+      : '';
+
+    html += `<tr>
+      <td>${i+1}</td>
+      <td><input type="date" value="${escapeAttr(e.date)}" onchange="updateExp(${i},'date',this.value,false)"></td>
+      <td>
+        <select onchange="updateExp(${i},'particular',this.value,false)">${optionsHtml}</select>
+        ${otherFieldHtml}
+      </td>
+      <td>
+        <div style="display:flex; gap:4px; align-items:center;">
+          <input type="number" inputmode="decimal" step="any" value="${escapeAttr(e.qty)}" oninput="updateExp(${i},'qty',this.value,true)" style="min-width:60px;">
+          <select onchange="updateExp(${i},'unit',this.value,false)" style="width:auto; min-width:75px;">${unitOptionsHtml}</select>
+        </div>
+      </td>
+      <td><input type="number" inputmode="decimal" step="any" value="${escapeAttr(e.rate)}" oninput="updateExp(${i},'rate',this.value,true)"></td>
+      <td><strong id="${prefix}_${i}">₹ ${amt.toFixed(2)}</strong></td>
+      <td><select onchange="updateExp(${i},'mode',this.value,false)">
+        <option ${e.mode==='Cash'?'selected':''}>Cash</option>
+        <option ${e.mode==='UPI/Bank'?'selected':''}>UPI/Bank</option>
+      </select></td>
+      <td><button class="btn btn-red" onclick="delExp(${i})">🗑</button></td>
+    </tr>`;
+  });
+  return html;
+}
+
+function renderExpenses() {
+  const b = getActiveBatch();
+  const tbody = document.getElementById('expenseTableBody');
+  if (tbody) tbody.innerHTML = buildExpenseRowsHtml(b.expenses, 'expAmt');
+  const salBody = document.getElementById('salaryTabExpenseBody');
+  if (salBody) salBody.innerHTML = buildExpenseRowsHtml(b.expenses, 'salExpAmt');
+}
+
+function updateExp(i, k, v, liveTyping) {
+  const b = getActiveBatch();
+  if (!b.expenses[i]) return;
+  if (k === 'particular' && v !== 'इतर खर्च') {
+    b.expenses[i].otherDetail = '';
+  }
+  b.expenses[i][k] = (k==='qty'||k==='rate') ? (parseFloat(v)||0) : v;
+  saveState();
+
+  if (liveTyping) {
+    const amt = (Number(b.expenses[i].qty)||0) * (Number(b.expenses[i].rate)||0);
+    ['expAmt_', 'salExpAmt_'].forEach(prefix => {
+      const amtEl = document.getElementById(`${prefix}${i}`);
+      if (amtEl) amtEl.innerText = '₹ ' + amt.toFixed(2);
+    });
+    renderCalculationsOnly();
+    renderShedComparison();
+  } else {
+    renderExpenses();
+    renderCalculationsOnly();
+    renderShedComparison();
+  }
+}
+
+function delExp(i) {
+  getActiveBatch().expenses.splice(i, 1);
+  saveState();
+  renderAll();
+}
+
+function addWorker() {
+  const b = getActiveBatch();
+  b.workers.push({
+    name: 'कामगार ' + (b.workers.length + 1),
+    role: 'फार्म वर्कर',
+    baseSalary: 12000,
+    c1Adv: 0,
+    c2Adv: 0,
+    attendance: Array(60).fill('-')
+  });
+  saveState();
+  renderAll();
+}
+
+function renderWorkers() {
+  const b = getActiveBatch();
+  const tbody = document.getElementById('workerTableBody');
+  let html = '';
+  b.workers.forEach((w, i) => {
+    const c1Days = countCycleDays(w.attendance, 0, 30);
+    const c2Days = countCycleDays(w.attendance, 30, 60);
+    const base = Number(w.baseSalary)||0;
+    const c1Gross = (base/30)*c1Days;
+    const c2Gross = (base/30)*c2Days;
+    const c1Net = c1Gross - (Number(w.c1Adv)||0);
+    const c2Net = c2Gross - (Number(w.c2Adv)||0);
+    const totalNet = c1Net + c2Net;
+    html += `<tr>
+      <td>${i+1}</td>
+      <td><input type="text" value="${escapeAttr(w.name)}" onchange="updateWorker(${i},'name',this.value)"></td>
+      <td><input type="text" value="${escapeAttr(w.role)}" onchange="updateWorker(${i},'role',this.value)"></td>
+      <td><input type="number" inputmode="decimal" value="${escapeAttr(w.baseSalary)}" oninput="updateWorker(${i},'baseSalary',this.value,true)"></td>
+      <td>${c1Days}</td>
+      <td>₹ ${c1Gross.toFixed(0)}</td>
+      <td><input type="number" inputmode="decimal" value="${escapeAttr(w.c1Adv)}" oninput="updateWorker(${i},'c1Adv',this.value,true)"></td>
+      <td>₹ ${c1Net.toFixed(0)}</td>
+      <td>${c2Days}</td>
+      <td>₹ ${c2Gross.toFixed(0)}</td>
+      <td><input type="number" inputmode="decimal" value="${escapeAttr(w.c2Adv)}" oninput="updateWorker(${i},'c2Adv',this.value,true)"></td>
+      <td>₹ ${c2Net.toFixed(0)}</td>
+      <td><strong>₹ ${totalNet.toFixed(0)}</strong></td>
+      <td><button class="btn btn-red" onclick="delWorker(${i})">🗑</button></td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+}
+
+function updateWorker(i, k, v, isTyping) {
+  const b = getActiveBatch();
+  if (!b.workers[i]) return;
+  b.workers[i][k] = (k==='name'||k==='role') ? v : (parseFloat(v)||0);
+  saveState();
+  if (isTyping) {
+    // Update computed cells in-place without destroying active input focus
+    const tbody = document.getElementById('workerTableBody');
+    const tr = tbody && tbody.children[i];
+    if (tr) {
+      const w = b.workers[i];
+      const c1Days = countCycleDays(w.attendance, 0, 30);
+      const c2Days = countCycleDays(w.attendance, 30, 60);
+      const base = Number(w.baseSalary)||0;
+      const c1Gross = (base/30)*c1Days;
+      const c2Gross = (base/30)*c2Days;
+      const c1Net = c1Gross - (Number(w.c1Adv)||0);
+      const c2Net = c2Gross - (Number(w.c2Adv)||0);
+      const totalNet = c1Net + c2Net;
+      if (tr.children[5]) tr.children[5].innerText = '₹ ' + c1Gross.toFixed(0);
+      if (tr.children[7]) tr.children[7].innerText = '₹ ' + c1Net.toFixed(0);
+      if (tr.children[9]) tr.children[9].innerText = '₹ ' + c2Gross.toFixed(0);
+      if (tr.children[11]) tr.children[11].innerText = '₹ ' + c2Net.toFixed(0);
+      if (tr.children[12]) tr.children[12].innerHTML = '<strong>₹ ' + totalNet.toFixed(0) + '</strong>';
+    }
+    renderCalculationsOnly();
+    renderShedComparison();
+  } else {
+    renderAll();
+  }
+}
+
+function delWorker(i) {
+  getActiveBatch().workers.splice(i, 1);
+  saveState();
+  renderAll();
+}
+
+function renderAttendance() {
+  const b = getActiveBatch();
+  const tbl = document.getElementById('attendanceTable');
+  let head = '<thead><tr><th>कामगार</th>';
+  for (let d = 1; d <= 60; d++) head += `<th>D${d}</th>`;
+  head += '</tr></thead><tbody>';
+  b.workers.forEach((w, wi) => {
+    head += `<tr><td class="left"><strong>${escapeAttr(w.name)}</strong></td>`;
+    for (let d = 0; d < 60; d++) {
+      const st = w.attendance[d] || '-';
+      head += `<td class="att-cell att-${st}" onclick="toggleAtt(${wi},${d})">${st}</td>`;
+    }
+    head += '</tr>';
+  });
+  head += '</tbody>';
+  tbl.innerHTML = head;
+}
+
+function toggleAtt(wi, d) {
+  const order = ['-', 'P', 'H', 'A'];
+  const w = getActiveBatch().workers[wi];
+  const cur = w.attendance[d] || '-';
+  w.attendance[d] = order[(order.indexOf(cur) + 1) % order.length];
+  saveState();
+  renderAll();
+}
+
+function renderDailyLog() {
+  const b = getActiveBatch();
+  const tbody = document.getElementById('dailyLogBody');
+  let cumMort = 0;
+  let cumBags = 0;
+  const initBirds = Number(b.initialBirds) || 0;
+  const bagSize = Number(b.bagSize) || 50;
+  const modelWt = Number(b.standardModelWeight) || 2.00;
+  const corrFactor = Number(b.cfcrCorrectionFactor) || 0.25;
+  const exemptionPct = Number(b.mortalityExemption) || 5;
+
+  let html = '';
+  b.dailyLog.forEach((r, idx) => {
+    cumMort += Number(r.mort) || 0;
+    cumBags += Number(r.bags) || 0;
+    const liveBirds = Math.max(0, initBirds - cumMort);
+    const selFeedKg = cumBags * bagSize;
+    const wtKg = (Number(r.avgWtGm) || 0) / 1000;
+    const ibDay = calcIBGroupCFCR(
+      selFeedKg,
+      initBirds,
+      cumMort,
+      liveBirds,
+      wtKg,
+      modelWt,
+      corrFactor,
+      exemptionPct
+    );
+
+    html += `<tr>
+      <td>${r.day}</td>
+      <td>${addDays(b.placementDate, r.day - 1)}</td>
+      <td><input type="number" inputmode="decimal" min="0" value="${escapeAttr(r.mort)}" onchange="updateLog(${idx},'mort',this.value)"></td>
+      <td>${cumMort}</td>
+      <td>${liveBirds}</td>
+      <td><input type="number" inputmode="decimal" step="0.5" min="0" value="${escapeAttr(r.bags)}" onchange="updateLog(${idx},'bags',this.value)"></td>
+      <td>${cumBags}</td>
+      <td>${selFeedKg.toFixed(1)}</td>
+      <td><input type="number" inputmode="decimal" min="0" value="${escapeAttr(r.avgWtGm)}" onchange="updateLog(${idx},'avgWtGm',this.value)"></td>
+      <td>${ibDay.cbw > 0 ? ibDay.cbw.toFixed(3) : '-'}</td>
+      <td>${ibDay.fcr > 0 ? ibDay.fcr.toFixed(3) : '-'}</td>
+      <td style="font-weight:700; color:#1b5e20;">${ibDay.cfcr > 0 ? ibDay.cfcr.toFixed(3) : '-'}</td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+}
+
+function updateLog(idx, field, val) {
+  const b = getActiveBatch();
+  b.dailyLog[idx][field] = parseFloat(val) || 0;
+  if (field === 'avgWtGm' && parseFloat(val) > 0) {
+    b.avgBirdWeight = parseFloat((parseFloat(val) / 1000).toFixed(3));
+  }
+  saveState();
+  renderAll();
+}
+
+function addVaccineRow() {
+  getActiveBatch().vaccines.push({ day: 1, name: '', disease: '', route: 'Water', done: false, notes: '' });
+  saveState();
+  renderVaccines();
+}
+
+function renderVaccines() {
+  const b = getActiveBatch();
+  const tbody = document.getElementById('vaccineTableBody');
+  let html = '';
+  b.vaccines.forEach((v, i) => {
+    html += `<tr>
+      <td><input type="number" inputmode="decimal" value="${escapeAttr(v.day)}" onchange="updateVac(${i},'day',this.value)"></td>
+      <td>${addDays(b.placementDate, (Number(v.day)||1)-1)}</td>
+      <td><input type="text" value="${escapeAttr(v.name)}" onchange="updateVac(${i},'name',this.value)"></td>
+      <td><input type="text" value="${escapeAttr(v.disease)}" onchange="updateVac(${i},'disease',this.value)"></td>
+      <td><input type="text" value="${escapeAttr(v.route)}" onchange="updateVac(${i},'route',this.value)"></td>
+      <td><button class="btn ${v.done?'btn-green':''}" onclick="toggleVac(${i})">${v.done?'✔ पूर्ण':'⏳ बाकी'}</button></td>
+      <td><input type="text" value="${escapeAttr(v.notes)}" onchange="updateVac(${i},'notes',this.value)"></td>
+      <td><button class="btn btn-red" onclick="delVac(${i})">🗑</button></td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+}
+
+function updateVac(i, k, v) {
+  getActiveBatch().vaccines[i][k] = k==='day' ? (parseInt(v)||1) : v;
+  saveState();
+  renderVaccines();
+}
+
+function toggleVac(i) {
+  const v = getActiveBatch().vaccines[i];
+  v.done = !v.done;
+  saveState();
+  renderVaccines();
+}
+
+function delVac(i) {
+  getActiveBatch().vaccines.splice(i, 1);
+  saveState();
+  renderVaccines();
+}
+
+/* ============================================================================
+   A4 CLEAN PRINTABLE PDF REPORT ENGINE (ALL REPORT TYPES)
+   ============================================================================ */
+function escHtml(str) {
+  return String(str === undefined || str === null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function fmtINR(n) {
+  return '₹ ' + (Number(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function buildPnLSection(shedName, b, m) {
+  const exemptionPct = Number(b.mortalityExemption) || 5;
+  return `
+    <h2>१. बॅच नफा-तोटा (P&amp;L) व IB Group cFCR अहवाल</h2>
+    <table class="meta-table">
+      <tr>
+        <td><strong>शेड:</strong> ${escHtml(shedName)}</td>
+        <td><strong>बॅच:</strong> ${escHtml(b.name)}</td>
+        <td><strong>पक्षी ठेवल्याची तारीख:</strong> ${escHtml(b.placementDate)}</td>
+        <td><strong>लिफ्टिंग तारीख:</strong> ${escHtml(addDays(b.placementDate, 60))}</td>
+      </tr>
+      <tr>
+        <td><strong>सुरुवातीचे पक्षी:</strong> ${Number(b.initialBirds).toLocaleString('en-IN')}</td>
+        <td><strong>एकूण मरतूक:</strong> ${m.totalMortality} (${m.mortPct.toFixed(2)}%)</td>
+        <td><strong>उरलेले जिवंत पक्षी:</strong> ${m.netLiveBirds.toLocaleString('en-IN')}</td>
+        <td><strong>खाद्य बॅग साईज:</strong> ${b.bagSize} kg (${m.logBags} बॅग = ${m.totalFeedKg.toFixed(2)} kg)</td>
+      </tr>
+      <tr>
+        <td><strong>प्रत्यक्ष सरासरी वजन:</strong> ${m.avgWtKg.toFixed(3)} kg</td>
+        <td><strong>IB CBW (सुधारित वजन):</strong> ${m.cbw.toFixed(3)} kg (${exemptionPct}% सूट)</td>
+        <td><strong>एकूण जिवंत वजन:</strong> ${m.netLiveWeight.toFixed(2)} kg</td>
+        <td><strong>प्रत्यक्ष FCR / IB cFCR:</strong> ${m.fcr.toFixed(3)} / <strong>${m.cfcr.toFixed(3)}</strong></td>
+      </tr>
+    </table>
+
+    <div class="two-col">
+      <div>
+        <h3>विभाग अ: उत्पन्न तपशील (Income + मागील जमा)</h3>
+        <table>
+          <thead><tr><th class="left">तपशील</th><th>प्रमाण</th><th>दर</th><th>एकूण (INR)</th></tr></thead>
+          <tbody>
+            <tr><td class="left">मागील बॅच शिल्लक जमा (${escHtml(b.cfSourceBatchName || 'Carry Forward')})</td><td>-</td><td>Opening</td><td class="right">${fmtINR(m.openingCredit)}</td></tr>
+            <tr><td class="left">Growing Charges (${b.growingBasis})</td><td>${m.netLiveWeight.toFixed(2)} kg</td><td>${fmtINR(m.finalRate)}</td><td class="right">${fmtINR(m.growingIncome)}</td></tr>
+            <tr><td class="left">इतर पक्षी थेट विक्री</td><td>${Number(b.otherBirdKg)||0} kg</td><td>${fmtINR(b.otherBirdRate)}</td><td class="right">${fmtINR(m.otherBirdTotal)}</td></tr>
+            <tr><td class="left">कोंबडी खत विक्री</td><td>${Number(b.litterQty)||0} बॅग</td><td>${fmtINR(b.litterRate)}</td><td class="right">${fmtINR(m.litterTotal)}</td></tr>
+            <tr><td class="left">रिकाम्या खाद्य बॅग विक्री</td><td>${Number(b.emptyBagQty)||0} नग</td><td>${fmtINR(b.emptyBagRate)}</td><td class="right">${fmtINR(m.emptyBagTotal)}</td></tr>
+            <tr class="total-row green-bg"><td colspan="3" class="left">एकूण उत्पन्न (Total Income)</td><td class="right">${fmtINR(m.totalIncome)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>विभाग ब: खर्च गोषवारा (Expenses + मागील खर्च)</h3>
+        <table>
+          <thead><tr><th class="left">खर्चाचा प्रकार</th><th>टक्केवारी</th><th>एकूण (INR)</th></tr></thead>
+          <tbody>
+            <tr><td class="left">मागील बॅच बाकी खर्च (Opening Debit)</td><td>${m.totalExpense>0?((m.openingDebit/m.totalExpense)*100).toFixed(1):'0.0'}%</td><td class="right">${fmtINR(m.openingDebit)}</td></tr>
+            <tr><td class="left">पिल्ले खर्च (Chicks)</td><td>${m.totalExpense>0?((m.totalChickCost/m.totalExpense)*100).toFixed(1):'0.0'}%</td><td class="right">${fmtINR(m.totalChickCost)}</td></tr>
+            <tr><td class="left">खाद्य खर्च (Feed)</td><td>${m.totalExpense>0?((m.totalFeedCost/m.totalExpense)*100).toFixed(1):'0.0'}%</td><td class="right">${fmtINR(m.totalFeedCost)}</td></tr>
+            <tr><td class="left">कामगार पगार (Labour)</td><td>${m.totalExpense>0?((m.salaryTotal/m.totalExpense)*100).toFixed(1):'0.0'}%</td><td class="right">${fmtINR(m.salaryTotal)}</td></tr>
+            <tr><td class="left">दैनंदिन खर्च (Daily Exp.)</td><td>${m.totalExpense>0?((m.dailyExpTotal/m.totalExpense)*100).toFixed(1):'0.0'}%</td><td class="right">${fmtINR(m.dailyExpTotal)}</td></tr>
+            <tr class="total-row red-bg"><td colspan="2" class="left">एकूण खर्च (Total Expense)</td><td class="right">${fmtINR(m.totalExpense)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="net-box ${m.netProfit >= 0 ? 'profit-ok' : 'profit-loss'}">
+      एकत्रित निव्वळ नफा / तोटा (Net Balance with Carry Forward): ${fmtINR(m.netProfit)}
+    </div>
+  `;
+}
+
+function buildShedComparisonSection() {
+  let rows = '';
+  let grandBirds = 0, grandMort = 0, grandLive = 0, grandWt = 0, grandInc = 0, grandExp = 0, grandNet = 0;
+  appState.sheds.forEach((s, idx) => {
+    const b = s.batches.find(x => x.id === s.activeBatchId) || s.batches[0];
+    const m = computeBatchMetrics(b);
+    grandBirds += Number(b.initialBirds) || 0;
+    grandMort += m.totalMortality;
+    grandLive += m.netLiveBirds;
+    grandWt += m.netLiveWeight;
+    grandInc += m.totalIncome;
+    grandExp += m.totalExpense;
+    grandNet += m.netProfit;
+
+    rows += `<tr>
+      <td><strong>Shed ${idx+1}</strong></td>
+      <td class="left">${escHtml(b.name)}</td>
+      <td>${b.initialBirds}</td>
+      <td>${m.totalMortality} (${m.mortPct.toFixed(1)}%)</td>
+      <td>${m.netLiveBirds}</td>
+      <td>${m.netLiveWeight.toFixed(2)}</td>
+      <td>${m.cbw.toFixed(3)}</td>
+      <td>${m.fcr.toFixed(3)}</td>
+      <td><strong>${m.cfcr.toFixed(3)}</strong></td>
+      <td>₹ ${m.finalRate.toFixed(2)}</td>
+      <td class="right">${fmtINR(m.totalIncome)}</td>
+      <td class="right">${fmtINR(m.totalExpense)}</td>
+      <td class="right" style="font-weight:700; color:${m.netProfit>=0?'#1b5e20':'#b71c1c'};">${fmtINR(m.netProfit)}</td>
+    </tr>`;
+  });
+
+  return `
+    <h2>२. चारही शेड (Shed 1 ते Shed 4) तुलनात्मक अहवाल</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Shed</th><th class="left">Active Batch</th><th>Initial Birds</th><th>Mortality</th>
+          <th>Live Birds</th><th>Live Wt (kg)</th><th>CBW (kg)</th><th>FCR</th>
+          <th>IB cFCR</th><th>Rate/kg</th><th>Total Income</th><th>Total Expense</th><th>Net Profit/Loss</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows}
+        <tr class="total-row green-bg">
+          <td colspan="2" class="left">एकूण सर्व ४ शेड (Grand Total)</td>
+          <td>${grandBirds}</td>
+          <td>${grandMort}</td>
+          <td>${grandLive}</td>
+          <td>${grandWt.toFixed(2)}</td>
+          <td>-</td><td>-</td><td>-</td><td>-</td>
+          <td class="right">${fmtINR(grandInc)}</td>
+          <td class="right">${fmtINR(grandExp)}</td>
+          <td class="right">${fmtINR(grandNet)}</td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+}
+
+function buildExpensesSection(b, m) {
+  let rows = '';
+  if (!b.expenses || b.expenses.length === 0) {
+    rows = '<tr><td colspan="7">या बॅचमध्ये अद्याप दैनंदिन खर्च नोंदवलेला नाही.</td></tr>';
+  } else {
+    b.expenses.forEach((e, i) => {
+      const amt = (Number(e.qty)||0) * (Number(e.rate)||0);
+      rows += `<tr>
+        <td>${i+1}</td>
+        <td>${escHtml(e.date)}</td>
+        <td class="left">${escHtml(getExpenseLabel(e))}</td>
+        <td>${Number(e.qty)||0} ${escHtml(e.unit || '')}</td>
+        <td class="right">${fmtINR(e.rate)}</td>
+        <td class="right"><strong>${fmtINR(amt)}</strong></td>
+        <td>${escHtml(e.mode || 'Cash')}</td>
+      </tr>`;
+    });
+  }
+  return `
+    <h2>३. दैनंदिन खर्च नोंदवही (Daily Expenses Register)</h2>
+    <table>
+      <thead>
+        <tr><th>अ.क्र.</th><th>तारीख</th><th class="left">खर्चाचा तपशील</th><th>प्रमाण</th><th>दर</th><th>एकूण रक्कम</th><th>पेमेंट मोड</th></tr>
+      </thead>
+      <tbody>
+        ${rows}
+        <tr class="total-row red-bg">
+          <td colspan="5" class="left">एकूण दैनंदिन खर्च (Total Daily Expenses)</td>
+          <td class="right">${fmtINR(m.dailyExpTotal)}</td>
+          <td>-</td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+}
+
+function buildSalarySection(b, m) {
+  let rows = '';
+  if (!b.workers || b.workers.length === 0) {
+    rows = '<tr><td colspan="12">या बॅचमध्ये कामगार नोंदवलेले नाहीत.</td></tr>';
+  } else {
+    b.workers.forEach((w, i) => {
+      const c1Days = countCycleDays(w.attendance, 0, 30);
+      const c2Days = countCycleDays(w.attendance, 30, 60);
+      const base = Number(w.baseSalary)||0;
+      const c1Gross = (base/30)*c1Days;
+      const c2Gross = (base/30)*c2Days;
+      const c1Net = c1Gross - (Number(w.c1Adv)||0);
+      const c2Net = c2Gross - (Number(w.c2Adv)||0);
+      const totalNet = c1Net + c2Net;
+      rows += `<tr>
+        <td>${i+1}</td>
+        <td class="left"><strong>${escHtml(w.name)}</strong></td>
+        <td class="left">${escHtml(w.role)}</td>
+        <td class="right">₹ ${base.toFixed(0)}</td>
+        <td>${c1Days}</td>
+        <td class="right">₹ ${c1Gross.toFixed(0)}</td>
+        <td class="right">₹ ${(Number(w.c1Adv)||0).toFixed(0)}</td>
+        <td class="right">₹ ${c1Net.toFixed(0)}</td>
+        <td>${c2Days}</td>
+        <td class="right">₹ ${c2Gross.toFixed(0)}</td>
+        <td class="right">₹ ${(Number(w.c2Adv)||0).toFixed(0)}</td>
+        <td class="right"><strong>₹ ${totalNet.toFixed(0)}</strong></td>
+      </tr>`;
+    });
+  }
+  return `
+    <h2>४. कामगार पगार नोंदवही (Worker Salary Statement - ६० दिवस)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th class="left">कामगाराचे नाव</th><th class="left">पद</th><th>३०-दिवस पगार</th>
+          <th>C1 दिवस</th><th>C1 पगार</th><th>C1 उचल</th><th>C1 निव्वळ</th>
+          <th>C2 दिवस</th><th>C2 पगार</th><th>C2 उचल</th><th>एकूण देय (६० दिवस)</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows}
+        <tr class="total-row green-bg">
+          <td colspan="11" class="left">एकूण कामगार पगार खर्च (Total Labour Salary)</td>
+          <td class="right">${fmtINR(m.salaryTotal)}</td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+}
+
+function buildAttendanceSection(b) {
+  if (!b.workers || b.workers.length === 0) {
+    return `<h2>५. ६०-दिवस कामगार हजेरी रजिस्टर</h2><p>कामगार नोंदवलेले नाहीत.</p>`;
+  }
+  let head1 = '<tr><th rowspan="2" class="left">कामगार</th>';
+  for (let d = 1; d <= 30; d++) head1 += `<th>${d}</th>`;
+  head1 += '<th>C1</th></tr>';
+
+  let body1 = '';
+  b.workers.forEach(w => {
+    const c1 = countCycleDays(w.attendance, 0, 30);
+    body1 += `<tr><td class="left"><strong>${escHtml(w.name)}</strong></td>`;
+    for (let d = 0; d < 30; d++) body1 += `<td>${escHtml(w.attendance[d] || '-')}</td>`;
+    body1 += `<td><strong>${c1}</strong></td></tr>`;
+  });
+
+  let head2 = '<tr><th class="left">कामगार</th>';
+  for (let d = 31; d <= 60; d++) head2 += `<th>${d}</th>`;
+  head2 += '<th>C2</th><th>एकूण</th></tr>';
+
+  let body2 = '';
+  b.workers.forEach(w => {
+    const c1 = countCycleDays(w.attendance, 0, 30);
+    const c2 = countCycleDays(w.attendance, 30, 60);
+    body2 += `<tr><td class="left"><strong>${escHtml(w.name)}</strong></td>`;
+    for (let d = 30; d < 60; d++) body2 += `<td>${escHtml(w.attendance[d] || '-')}</td>`;
+    body2 += `<td><strong>${c2}</strong></td><td><strong>${c1+c2}</strong></td></tr>`;
+  });
+
+  return `
+    <h2>५. ६०-दिवस कामगार हजेरी रजिस्टर (P = पूर्ण, H = अर्धा, A = गैरहजर)</h2>
+    <h3>सायकल १ (दिवस १ ते ३०)</h3>
+    <table class="compact-tbl"><thead>${head1}</thead><tbody>${body1}</tbody></table>
+    <h3>सायकल २ (दिवस ३१ ते ६०)</h3>
+    <table class="compact-tbl"><thead>${head2}</thead><tbody>${body2}</tbody></table>
+  `;
+}
+
+function buildDailyLogSection(b, m) {
+  const initBirds = Number(b.initialBirds) || 0;
+  const bagSize = Number(b.bagSize) || 50;
+  const modelWt = Number(b.standardModelWeight) || 2.00;
+  const corrFactor = Number(b.cfcrCorrectionFactor) || 0.25;
+  const exemptionPct = Number(b.mortalityExemption) || 5;
+
+  let cumMort = 0, cumBags = 0, rows = '';
+  b.dailyLog.forEach(r => {
+    cumMort += Number(r.mort) || 0;
+    cumBags += Number(r.bags) || 0;
+    const liveBirds = Math.max(0, initBirds - cumMort);
+    const selFeedKg = cumBags * bagSize;
+    const wtKg = (Number(r.avgWtGm) || 0) / 1000;
+    const ibDay = calcIBGroupCFCR(selFeedKg, initBirds, cumMort, liveBirds, wtKg, modelWt, corrFactor, exemptionPct);
+
+    if ((Number(r.mort)||0) > 0 || (Number(r.bags)||0) > 0 || (Number(r.avgWtGm)||0) > 0) {
+      rows += `<tr>
+        <td>${r.day}</td>
+        <td>${addDays(b.placementDate, r.day - 1)}</td>
+        <td>${Number(r.mort)||0}</td>
+        <td>${cumMort}</td>
+        <td>${liveBirds}</td>
+        <td>${Number(r.bags)||0}</td>
+        <td>${cumBags}</td>
+        <td>${selFeedKg.toFixed(1)}</td>
+        <td>${Number(r.avgWtGm)||0}</td>
+        <td>${ibDay.cbw > 0 ? ibDay.cbw.toFixed(3) : '-'}</td>
+        <td>${ibDay.fcr > 0 ? ibDay.fcr.toFixed(3) : '-'}</td>
+        <td><strong>${ibDay.cfcr > 0 ? ibDay.cfcr.toFixed(3) : '-'}</strong></td>
+      </tr>`;
+    }
+  });
+
+  if (!rows) {
+    rows = '<tr><td colspan="12">अद्याप दैनंदिन मरतूक किंवा खाद्य नोंद प्रविष्ट केलेली नाही.</td></tr>';
+  }
+
+  return `
+    <h2>६. ६०-दिवस दैनंदिन मरतूक, खाद्य, पक्षी वजन, FCR व IB cFCR अहवाल</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Day</th><th>Date</th><th>Daily Mort</th><th>Cum. Mort</th><th>Live Birds</th>
+          <th>Daily Bags</th><th>Cum. Bags</th><th>Feed (kg)</th><th>Avg Wt (gm)</th>
+          <th>CBW (kg)</th><th>FCR</th><th>IB cFCR</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows}
+        <tr class="total-row green-bg">
+          <td colspan="3" class="left">अंतिम एकूण (Final Batch Summary)</td>
+          <td>${m.totalMortality}</td>
+          <td>${m.netLiveBirds}</td>
+          <td>-</td>
+          <td>${m.logBags}</td>
+          <td>${m.totalFeedKg.toFixed(1)}</td>
+          <td>${(m.avgWtKg*1000).toFixed(0)} gm</td>
+          <td>${m.cbw.toFixed(3)}</td>
+          <td>${m.fcr.toFixed(3)}</td>
+          <td>${m.cfcr.toFixed(3)}</td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+}
+
+function buildVaccinationSection(b) {
+  let rows = '';
+  (b.vaccines || []).forEach(v => {
+    rows += `<tr>
+      <td>दिवस ${v.day}</td>
+      <td>${addDays(b.placementDate, (Number(v.day)||1)-1)}</td>
+      <td class="left"><strong>${escHtml(v.name)}</strong></td>
+      <td class="left">${escHtml(v.disease)}</td>
+      <td>${escHtml(v.route)}</td>
+      <td>${v.done ? '✔ पूर्ण झाले' : '⏳ बाकी आहे'}</td>
+      <td class="left">${escHtml(v.notes)}</td>
+    </tr>`;
+  });
+  return `
+    <h2>७. लसीकरण वेळापत्रक कॅलेंडर (Vaccination Schedule Report)</h2>
+    <table>
+      <thead>
+        <tr><th>दिवस</th><th>नियोजित तारीख</th><th class="left">लसीचे नाव</th><th class="left">रोग प्रतिबंध</th><th>देण्याची पद्धत</th><th>स्थिती</th><th class="left">सूचना</th></tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+function generatePDFReport(type) {
+  const s = getActiveShed();
+  const b = getActiveBatch();
+  const m = computeBatchMetrics(b);
+  const nowStr = new Date().toLocaleString('mr-IN');
+  const isLandscape = (type === 'sheds' || type === 'attendance' || type === 'dailylog' || type === 'master');
+
+  let titleMap = {
+    pnl: 'बॅच नफा-तोटा (P&L) व IB cFCR अहवाल',
+    sheds: 'चारही शेड तुलनात्मक अहवाल (4-Shed Comparison)',
+    expenses: 'दैनंदिन खर्च नोंदवही (Daily Expense Register)',
+    salary: 'कामगार पगार नोंदवही (Worker Salary Statement)',
+    attendance: '६०-दिवस कामगार हजेरी रजिस्टर (Attendance Sheet)',
+    dailylog: '६०-दिवस मरतूक, खाद्य, FCR व IB cFCR लॉग',
+    vaccination: 'लसीकरण वेळापत्रक कॅलेंडर (Vaccination Schedule)',
+    master: 'संपूर्ण बॅच मास्टर ऑडिट बुक (Complete Farm Audit Report)'
+  };
+
+  let bodyHtml = '';
+  if (type === 'pnl') bodyHtml = buildPnLSection(s.name, b, m);
+  else if (type === 'sheds') bodyHtml = buildShedComparisonSection();
+  else if (type === 'expenses') bodyHtml = buildExpensesSection(b, m);
+  else if (type === 'salary') bodyHtml = buildSalarySection(b, m);
+  else if (type === 'attendance') bodyHtml = buildAttendanceSection(b);
+  else if (type === 'dailylog') bodyHtml = buildDailyLogSection(b, m);
+  else if (type === 'vaccination') bodyHtml = buildVaccinationSection(b);
+  else if (type === 'master') {
+    bodyHtml =
+      buildPnLSection(s.name, b, m) +
+      '<div class="page-break"></div>' +
+      buildShedComparisonSection() +
+      buildExpensesSection(b, m) +
+      buildSalarySection(b, m) +
+      '<div class="page-break"></div>' +
+      buildAttendanceSection(b) +
+      buildVaccinationSection(b) +
+      '<div class="page-break"></div>' +
+      buildDailyLogSection(b, m);
+  }
+
+  const reportDoc = `<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<title>${escHtml(titleMap[type] || 'Poultry Report')} - PARI'S POULTRY FARM</title>
+<style>
+  @page { size: A4 ${isLandscape ? 'landscape' : 'portrait'}; margin: 12mm; }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  body { margin: 0; color: #111827; font-size: 11.5px; line-height: 1.4; }
+  .print-bar {
+    background: #1b5e20; color: #fff; padding: 10px 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .print-bar button {
+    background: #fff; color: #1b5e20; border: none; padding: 7px 14px;
+    border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; margin-left: 8px;
+  }
+  .report-header {
+    border-bottom: 2px solid #1b5e20; padding-bottom: 8px; margin-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: flex-end;
+  }
+  .report-header h1 { margin: 0; font-size: 18px; color: #1b5e20; }
+  .report-header p { margin: 2px 0 0; font-size: 11px; color: #4b5563; }
+  h2 { font-size: 14px; color: #1b5e20; border-left: 4px solid #1b5e20; padding-left: 8px; margin: 14px 0 8px; }
+  h3 { font-size: 12px; color: #0d47a1; margin: 10px 0 6px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 11px; }
+  th, td { border: 1px solid #9ca3af; padding: 5px 6px; text-align: center; }
+  th { background: #f1f5f9; font-weight: 700; color: #1e293b; }
+  td.left, th.left { text-align: left; }
+  td.right { text-align: right; }
+  .meta-table td { text-align: left; background: #f9fafb; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .total-row { font-weight: 700; }
+  .green-bg { background: #e8f5e9; }
+  .red-bg { background: #ffebee; }
+  .net-box {
+    padding: 10px 14px; border-radius: 6px; font-size: 14px; font-weight: 800;
+    text-align: right; margin: 8px 0 14px; border: 1px solid #9ca3af;
+  }
+  .profit-ok { background: #dcfce7; color: #14532d; border-color: #22c55e; }
+  .profit-loss { background: #fee2e2; color: #991b1b; border-color: #ef4444; }
+  .compact-tbl th, .compact-tbl td { padding: 3px 2px; font-size: 9.5px; }
+  .sign-row {
+    margin-top: 28px; display: flex; justify-content: space-between; font-size: 11px; color: #374151;
+  }
+  .sign-box { border-top: 1px solid #6b7280; width: 180px; text-align: center; padding-top: 4px; }
+  .page-break { page-break-before: always; }
+  @media print {
+    .print-bar { display: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="print-bar">
+    <span>📄 <strong>${escHtml(titleMap[type] || 'PDF Report')}</strong> — "Save as PDF" निवडून सेव्ह करा</span>
+    <div>
+      <button onclick="window.print()">🖨 PDF सेव्ह / प्रिंट करा</button>
+      <button onclick="window.close()" style="background:#fee2e2; color:#991b1b;">✖ बंद करा</button>
+    </div>
+  </div>
+
+  <div class="report-header">
+    <div>
+      <h1>PARI'S POULTRY FARM — एसी (EC) पोल्ट्री व्यवस्थापन</h1>
+      <p>${escHtml(titleMap[type] || '')} | शेड: ${escHtml(s.name)} | बॅच: ${escHtml(b.name)}</p>
+    </div>
+    <div style="text-align:right; font-size:10.5px; color:#4b5563;">
+      <div>अहवाल तारीख: ${escHtml(nowStr)}</div>
+      <div>IB Group Policy: CBW + cFCR (2.00 kg Model)</div>
+    </div>
+  </div>
+
+  ${bodyHtml}
+
+  <div class="sign-row">
+    <div class="sign-box">फार्म सुपरवायझर सही</div>
+    <div class="sign-box">कंपनी प्रतिनिधी सही</div>
+    <div class="sign-box">फार्म मालक सही (PARI'S POULTRY FARM)</div>
+  </div>
+
+  <script>
+    window.onload = function() {
+      setTimeout(function() { window.print(); }, 350);
+    };
+  <\/script>
+</body>
+</html>`;
+
+  const win = window.open('', '_blank');
+  if (!win) {
+    alert('कृपया ब्राउझरमध्ये Pop-up Allow करा जेणेकरून PDF रिपोर्ट विंडो उघडेल.');
+    return;
+  }
+  win.document.open();
+  win.document.write(reportDoc);
+  win.document.close();
+}
+
+function exportBatchCSV() {
+  const b = getActiveBatch();
+  const m = computeBatchMetrics(b);
+  let csv = 'Batch,Placement,InitialBirds,Mortality,ExcessMortality,LiveBirds,BagSize,TotalFeedKg,AvgWtKg,CBW_Kg,ModelWtKg,FCR,IB_cFCR,FinalRate,OpeningCredit,OpeningDebit,TotalIncome,TotalExpense,NetProfit\n';
+  csv += `"${b.name}",${b.placementDate},${b.initialBirds},${m.totalMortality},${m.excessMortality},${m.netLiveBirds},${b.bagSize},${m.totalFeedKg},${m.avgWtKg},${m.cbw.toFixed(3)},${m.modelWt},${m.fcr.toFixed(3)},${m.cfcr.toFixed(3)},${m.finalRate.toFixed(2)},${m.openingCredit.toFixed(2)},${m.openingDebit.toFixed(2)},${m.totalIncome.toFixed(2)},${m.totalExpense.toFixed(2)},${m.netProfit.toFixed(2)}\n`;
+  downloadFile(csv, b.name.replace(/\s+/g,'_') + '_IB_CFCR_Report.csv', 'text/csv');
+}
+
+function exportAllShedsCSV() {
+  let csv = 'Shed,Batch,InitialBirds,Mortality,ExcessMortality,LiveBirds,BagSize,TotalFeedKg,AvgWtKg,CBW_Kg,FCR,IB_cFCR_2kg,OpeningCredit,OpeningDebit,TotalIncome,TotalExpense,NetProfit\n';
+  appState.sheds.forEach((s, i) => {
+    const b = s.batches.find(x => x.id === s.activeBatchId) || s.batches[0];
+    const m = computeBatchMetrics(b);
+    csv += `Shed ${i+1},"${b.name}",${b.initialBirds},${m.totalMortality},${m.excessMortality},${m.netLiveBirds},${b.bagSize},${m.totalFeedKg},${m.avgWtKg},${m.cbw.toFixed(3)},${m.fcr.toFixed(3)},${m.cfcr.toFixed(3)},${m.openingCredit.toFixed(2)},${m.openingDebit.toFixed(2)},${m.totalIncome.toFixed(2)},${m.totalExpense.toFixed(2)},${m.netProfit.toFixed(2)}\n`;
+  });
+  downloadFile(csv, 'All_4_Sheds_IB_CFCR_Comparison.csv', 'text/csv');
+}
+
+function downloadBackup() {
+  downloadFile(JSON.stringify(appState, null, 2), 'Pari_Poultry_IB_Backup_' + new Date().toISOString().slice(0,10) + '.json', 'application/json');
+}
+
+function loadBackup(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      appState = JSON.parse(e.target.result);
+      saveState();
+      renderAll();
+      alert('बॅकअप यशस्वीरित्या लोड झाला!');
+    } catch(err) {
+      alert('चुकीची JSON बॅकअप फाईल.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetAllData() {
+  if (!confirm('सर्व शेडचा डेटा 00 करायचा का? ही क्रिया परत बदलता येणार नाही.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+function downloadFile(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+
+/* ============================================================================
+   KEYBOARD ENTRY & NAVIGATION FOR ALL NUMERIC / TABLE INPUTS
+   ============================================================================ */
+function setupKeyboardNumericEntry() {
+  document.addEventListener('keydown', function(e) {
+    const el = e.target;
+    if (!el || !el.matches) return;
+    if (!el.matches('input[type="number" inputmode="decimal"], input[type="text"], select')) return;
+
+    if (e.key === 'Enter' && !el.closest('#loginOverlay') && !el.closest('#credModal')) {
+      const td = el.closest('td');
+      const tr = el.closest('tr');
+      if (td && tr) {
+        const cellIndex = Array.from(tr.children).indexOf(td);
+        const nextRow = tr.nextElementSibling;
+        if (nextRow) {
+          const targetCell = nextRow.children[cellIndex];
+          const nextInput = targetCell && targetCell.querySelector('input:not([readonly]), select');
+          if (nextInput) {
+            e.preventDefault();
+            nextInput.focus();
+            if (nextInput.select && nextInput.type !== 'date') nextInput.select();
+            return;
+          }
+        }
+      }
+      const panel = el.closest('.section-panel') || document;
+      const focusables = Array.from(panel.querySelectorAll('input:not([readonly]):not([type="hidden"]), select'))
+        .filter(node => node.offsetParent !== null);
+      const idx = focusables.indexOf(el);
+      if (idx !== -1 && idx + 1 < focusables.length) {
+        e.preventDefault();
+        const nextEl = focusables[idx + 1];
+        nextEl.focus();
+        if (nextEl.select && nextEl.type !== 'date') nextEl.select();
+      }
+    }
+  });
+
+  document.addEventListener('focusin', function(e) {
+    const el = e.target;
+    if (el && el.matches && el.matches('input[type="number" inputmode="decimal"]')) {
+      setTimeout(() => { try { el.select(); } catch(_) {} }, 0);
+    }
+  });
+}
+
+setupKeyboardNumericEntry();
+initApp();
+</script>
+</div>
+</body>
+</html>
